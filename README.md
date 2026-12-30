@@ -1,222 +1,154 @@
-# VI-Radio
-
-![VI-Radio](src/icon/banner.jpg)
-
-<p align="center">
-  <strong>Standalone Custom Radio for Miami Simulator 6 on PS5.</strong>
-</p>
-
-<p align="center">
-<code>PPSA38500</code> &nbsp;&middot;&nbsp; <code>PPSA01547</code></p>
-<p align="center">
-<code>01.002.001</code> &nbsp;&middot;&nbsp; <code>01.003.001</code></p>
-
----
-
-VI-Radio is a standalone Custom Radio mod **optimized to be as lean as possible** and **built specifically to coexist with other popular mods**. It prioritizes the
-game's **own (diegetic, in-game) radio** above all else: you add a **Custom** station to the
-radio wheel and **your own music** plays *through the game's own wave player*, not overlaid on top.
-It is derived & optimized from [VI-Patch](https://github.com/ZiZc3/VI-Patch)'s radio implementation and runs on
-its own.
-
----
-
-## Custom Radio
-
-In a car, open the radio wheel and pick **Custom** - a new station that plays **your own music**
-through the game's radio. Drop your **MP3, FLAC, OGG or WAV** files into sub-folders located in `/data/vi-radio/music/`.
-Each folder becomes its own playlist, and the wheel shows its name & custom playlist art
-in the radio wheel.
->[!NOTE]
-> Custom uses the game's hidden station — **Thrillbilly Mud Club Radio** (`0xFD094486`) — unlocked
-> onto the wheel (index 39), so it behaves like any other station: it keeps playing in the background
-> and is where you left it when you come back.
 <div align="center">
-  
-![VI-Radio Custom Radio wheel](src/icon/radio-wheel.gif)
+
+# VI-Radio Persian Online & Local
+
+**Persian Online Radio + Local Custom Radio payload for GTA VI on PS5**
+
+[![Version](https://img.shields.io/badge/version-2.v1.1.0--p1-ff2e93?style=flat-square)](#)
+[![PS5 Firmware](https://img.shields.io/badge/PS5_FW-5.00_to_14.42-00d4ff?style=flat-square)](#)
+[![Game Version](https://img.shields.io/badge/GTA_VI-01.002.001_%7C_01.003.001-8a2be2?style=flat-square)](#)
+[![Streaming](https://img.shields.io/badge/engine-POSIX_TCP_HTTP%2F1.1-00c853?style=flat-square)](#)
+[![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square)](LICENSE)
+
+> Based on [`DrJPEG/vi-radio`](https://github.com/DrJPEG/vi-radio) (`v1.1.0`) — **Modified & extended by [`m-behnam`](https://github.com/m-behnam)**
+
+**English** • [**فارسی (README_Fa.md)**](README_Fa.md)
+
+<br>
+
+| Online (`Persian On Air`) | Local Default (`LOCAL`) |
+| :---: | :---: |
+| <img src="persian-on-air-cover.png" width="128" height="128" alt="Persian On Air Cover"> | <img src="local-default-cover.png" width="128" height="128" alt="Local Default Cover"> |
 
 </div>
 
+---
+
 ## Features
 
-- **Music through the game's radio** - the wave player's slot 0 is driven from a ring in game
-  memory
-- **Stereo output + 44.1 kHz Kaiser resampler** - stereo out via a Kaiser-window resampler; no aliasing or treble loss.
-- **Loudness levelling** - BS.1770, -12 LUFS target (`loudness=` in the config) plus a limiter.
-- **Multiple playlists from folders** - up to 16, each folder its own playlist (see **Music, Paths &
-  Custom Cover Art**).
-- **Per-playlist covers + hue-rotated stock covers** - your own `cover.png` / `cover.jpg`, or a
-  built-in stock cover with an automatic, per-playlist hue rotation.
-- **Live label switching** - the wheel's `playlist / song / artist` line refreshes *live*.
-- **Live cover switching** - the cover updates *live* as you switch playlists.
-- **Multiple formats** - MP3 / FLAC / OGG / WAV.
-- **One payload for each game version** - automatic detection on which version you are running.
-- **Survives save loads and rest mode** - the last playlist is restored on the next start.
+- **Two sections inside the in-game radio wheel (`Custom`):**
+  - **Online (`Persian On Air`):** Live streaming for 6 verified Persian MP3 radio stations directly on PS5 (no PC required, no Cloudflare, no `libSceHttp2` / `libSceSsl`).
+  - **Local (`Local`):** Plays `MP3 / FLAC / OGG / WAV` files from `/data/vi-radio/music/` or USB with per-folder covers — automatically falls back to the embedded neon **`LOCAL`** cover when a folder has no image.
+- **Lightweight & panic-free networking (`POSIX TCP Socket HTTP/1.1`):**
+  - Completely replaces `libSceHttp2` and `libSceSsl` to eliminate hidden system threads, SSL hangs, and kernel panics.
+  - Automatic `301`/`302` redirect support, `5 s` socket timeouts, and a `2 s` retry cooldown when offline (no log spam, instant switch back to Local).
+  - `512 KB` background ring buffer with instant `shutdown`/`close` cancellation when changing stations.
+- **Live `Icy-MetaData` + PS5 Toast Notifications (`toast_song`):**
+  - Displays live station and song names via PS5 system notifications — stays visible even when localization mods (such as **PS5Farsisaz**) override the radio wheel label.
+- **Tested alongside `PS5Farsisaz` (`ps5farsisaz.ir`):** Confirmed working together on PS5 `14.42` / game `01.003.001` with zero conflicts.
+- **Embedded neon covers:** `PERSIAN ON AIR` (`128×128` RGBA) for online stations and `LOCAL` (`128×128` RGBA) default cover for local folders.
+- **Firmware & game compatibility:**
+  - All 3 ELFs (outer payload, embedded player, embedded svc) are rebuilt with updated `crt1.o` from `ps5-payload-dev/sdk`, covering firmware **`5.00` through `14.42`** (including all `14.xx` releases).
+  - **Testing note:** Practically tested on **PS5 `14.42`** with **GTA VI `01.003.001`**. Other versions (`5.00–14.40`) are untested by the maintainer, but should be compatible based on the included `crt1.o` offsets.
+  - Automatic runtime detection for game versions **`01.002.001`** and **`01.003.001`** (`PPSA38500` / `PPSA01547`).
 
-## Controls
+---
 
-**Radio Wheel Open**
+## Controls (Radio Wheel Open)
 
-- **Song skip:** **L2** / **R2** = prev / next song.
-- **Change playlist:** **Square** / **Circle** = prev / next playlist.
->[!TIP]
-> Playlist controls can be changed to stock Leonida Enhanced Edition controls (L3 / R3).
-> See: Settings
+| Button | Action |
+| :--- | :--- |
+| **`Square` / `Circle`** | Switch between **Local** playlists and **Persian On Air** |
+| **`L2` / `R2`** | Local: previous / next song — Online: previous / next station |
+| **`L3` + `D-pad Left` / `Right`** | Previous / next song or station with the wheel closed |
 
-**Radio Wheel Closed**
+*(Set `playlist_button=1` in `/data/vi-radio/vi-radio.txt` to switch playlists with `L3` / `R3` instead.)*
 
-- **L3 + D-pad Left** / **Right** = prev / next song.
+---
 
-## Music, Paths & Custom Cover Art
+## Default Persian Stations (`/data/vi-radio-online/stations_v2.txt`)
 
-A typical `/data/vi-radio/` looks like this:
+All 6 stations have been live-tested on PS5 with `HTTP 200`/`302` and raw `audio/mpeg` (`MP3`):
+
+| # | Station | Format | Stream URL (`http://`) |
+| :---: | :--- | :---: | :--- |
+| 1 | **Radio Navahang** | `MP3` | `http://navairan.com/;stream.nsv` |
+| 2 | **Persian Vibe 192k** | `MP3` | `http://radio.aydayazdani.com/stream` |
+| 3 | **Radio Ava 192k** | `MP3` | `http://play.markaradyo.com:8002/stream` |
+| 4 | **Radio Phungi Rap** | `MP3` | `http://radio.phungi.ir:8020/hiphop.mp3` |
+| 5 | **RadioSimorgh 128k** | `MP3` | `http://stream.zeno.fm/9svfnobkrxrvv` |
+| 6 | **Radio ZZA 128k** | `MP3` | `http://listen.radioking.com/radio/526993/stream/585379` |
+
+Edit `/data/vi-radio-online/stations_v2.txt` using `Station Name|http://stream-url` (one per line) to add or remove stations.
+
+---
+
+## Installation
+
+> **Recommended before going online:** Install and enable **[nanoDNS](https://github.com/drakmor/nanoDNS)** to block unintended PS5 firmware updates.
+
+### Option 1: Via `PS5 Payload Manager`
+1. Open **PS5 Payload Manager** on your PS5.
+2. Under **Settings**, enable **Multiple / Third-Party Payload Sources**.
+3. Go to **Manage Sources → + Add Source** and add:
+   ```text
+   https://raw.githubusercontent.com/m-behnam/vi-radio/main/repo.json
+   ```
+4. Install and update **`VI-Radio Persian Online&Local`** directly from the list.
+
+### Option 2: Manual
+1. Send **`VI-Radio Persian Online&Local.elf`** via `elfldr` (port `9021`) or Payload Manager *before* launching GTA VI. Do not run alongside the original `vi-radio` payload.
+2. Place local audio files under `/data/vi-radio/music/<PlaylistName>/` (or `USB:/radio/`). Optional `cover.png` / `cover.jpg` overrides the default `LOCAL` cover.
+3. Launch GTA VI, get in a vehicle, open the radio wheel (`D-pad Left`), and select **Custom**.
+
+---
+
+## Settings (`/data/vi-radio/vi-radio.txt`)
+
+| Key | Values | Description |
+| :--- | :---: | :--- |
+| `mode` | `car` \| `always` | `car`: only in vehicles (default) — `always`: everywhere |
+| `shuffle` | `1` \| `0` | Shuffle local songs |
+| `volume` | `0..100` | Playback volume (default `100`) |
+| `autostart` | `0` \| `1` | Start playing automatically |
+| `loudness` | `-12` \| `0` | LUFS loudness levelling (`0` = off) |
+| `tags` | `1` \| `0` | Read title/artist from audio tags |
+| `playlist_button` | `0` \| `1` | `0`: Square / Circle (default) — `1`: `L3` / `R3` |
+| `toast_song` | `1` \| `0` | Show PS5 toast notification for song/station name (default `1`) |
+
+---
+
+## Folder Structure
 
 ```text
-/data/vi-radio/
-├── vi-radio.txt            settings (optional)
-├── music/
-│   ├── VI-Punk/            playlist 1 - folder name = playlist name
-│   │   ├── cover.png       playlist cover (PNG or JPEG, any size)
-│   │   ├── 01 - Nihilist.mp3
-│   │   ├── 02 - Pieces.flac
-│   │   └── 03 - Let Me Be Your Dog.ogg
-│   ├── Synthwave/          playlist 2
-│   │   ├── cover.jpg
-│   │   └── ...
-│   └── Chill/              playlist 3 - no cover image -> built-in stock cover
-│       └── ...
-└── covers/                 generated 128x128 covers (written by VI-Radio)
-    └── ...
+vi-radio-online/
+├── VI-Radio Persian Online&Local.elf  # Final PS5 payload (upload to GitHub Releases)
+├── persian-on-air-cover.png           # Online cover preview (128x128)
+├── local-default-cover.png            # Local default cover preview (128x128)
+├── LICENSE                            # GPL-3.0 license
+├── README.md                          # English documentation (this file)
+├── README_Fa.md                       # Persian documentation
+├── SHA256.txt                         # SHA256 hashes & build metadata
+└── source/                            # Full modified source code
 ```
 
-- **Playlists:** each sub-folder of `/data/vi-radio/music/` is its own playlist (up to 16),
-  named after the folder.
-- **Default playlist:** loose audio files placed directly in `music/` (not in a sub-folder)
-  form the default playlist.
-- **Covers:** put a `cover.png` or `cover.jpg` in the playlist folder (`cover.jpeg`,
-  upper-case variants, or the first `.png` / `.jpg` / `.jpeg` in the folder also work).
-  **PNG or JPEG only, any size** - the image is centre-cropped to a square and box-averaged
-  down to 128x128 RGBA, then written to `/data/vi-radio/covers/<index>.rgba`. Playlists with no cover
-  image get a built-in stock cover with a per-playlist hue rotation.
-- **Live covers** - the cover updates live while the wheel is open
-- **Audio formats:** MP3, FLAC, OGG, WAV.
-- **USB:** a `radio` or `music` folder on a USB drive is scanned too.
-- **Legacy:** the old `/data/vi-patch/radio/` path is still scanned.
+---
 
+## Verification & Safety (`2.v1.1.0-p1`)
 
-## Install
+- **Firmware `14.42` constants:** `0x14230000` (**3×**), `0x14400000` (**3×**), `0x14420000` (**3×**) verified across all 3 embedded ELFs.
+- **Player dynamic deps (`NEEDED`):** `libkernel_web.sprx`, `libSceLibcInternal.sprx`, `libSceNet.sprx` (no `libSceHttp2`, no `libSceSsl`).
+- **Live PS5 test (`14.42` / `01.003.001`):** All 6 stations connected with `HTTP 200 [POSIX TCP]`, continuous playback with **0** new buffer underruns, and all source verifiers passed.
+- Always verify hashes against [SHA256.txt](SHA256.txt) and back up your game saves before first use.
 
-### PS5 Payload Manager (auto-updates)
+---
 
-1. Open **PS5 Payload Manager** -> **Settings**, enable **Multiple Payload Sources**.
-2. Go to **Manage Sources** -> **+ Add Source**.
-3. Paste:
+## Building from Source
 
-   ```
-   https://raw.githubusercontent.com/DrJPEG/vi-radio/main/repo.json
-   ```
+From inside `source\`, with `PS5_PAYLOAD_SDK` (updated `crt1.o` for `14.42`) and `LLVM` (`clang`, `ld.lld`, `llvm-objcopy`) configured:
 
-Then install or update **VI-Radio** from the Payload Manager catalog. `repo.json` always points at the latest release ELF.
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build_all.ps1
+```
 
-### Direct
+---
 
-1. Download `vi-radio-v1.1.0.elf` from from [**Releases**](https://github.com/DrJPEG/vi-radio/releases/latest) (one ELF for GTA VI `01.002.001` & `01.003.001`; the version is detected at startup).
-2. Load the payload to your payload manager, **before** you start the game.
-3. Put your music in place (see **Music, Paths & Custom Cover Art** above).
-4. Start the game, get in a car, open the radio wheel and pick **Custom**.
+## Credits & License
 
-- Config: `/data/vi-radio/vi-radio.txt` - see **Settings** below.
-- Logs: `/data/vi-radio/radio.log` (payload) and `/data/vi-radio/player.log` (player).
-- Covers: the payload converts `<playlist>/cover.png` into `/data/vi-radio/covers/<n>.rgba`.
-
-## Settings
-
-All settings live in **ONE** file: `/data/vi-radio/vi-radio.txt`. The payload writes it on first
-run; edit it over FTP, and it is re-read every time the game starts.
-
-| Option | Default | Description |
-|---|---|---|
-| `mode=car\|always` | `car` | `car`: only in vehicles (pauses on foot); `always`: everywhere. |
-| `shuffle=1` | `1` | Shuffle the track order. |
-| `volume=100` | `100` | Playback volume, 0-100. |
-| `autostart=0` | `0` | `1`: play on game start; `0`: wait for Radio → On. |
-| `loudness=-12` | `-12` | LUFS levelling target. |
-| `tags=1` | `1` | `1`: read ID3/FLAC tags for the on-screen label; `0`: use file names. |
-| `live_label=2` | `2` | **experimental**. `0`: off; `1`: neighbour hop (re-reads via a neighbouring station - unclear, may flicker); `2`: same-station refresh (rebuilds the label on the current station). |
-| `playlist_button=0` | `0` | `0`: **Square / Circle = prev/next playlist**; `1`: **L3 / R3 = prev/next**. |
-
-## Compatibility
-
-Works alongside the following mods:
-
-| Mod | Status | Notes |
-|---|---|---|
-| **ps5-fg-ng** | ✅ | A *rare* SIGBUS / `copyin` crash was observed occasionally (see **Known issues & fixes**) |
-| **ps5-mvfg** | ✅ | Tested with v0.10 & v0.9 |
-| **ViceTuner** | ✅ | |
-| **ViceFX** | ✅ | |
-| **LPZ Framegen** | ✅ | |
-| **VI-Patch 1.9.5** | ✅ | Works with any settings applied: VI-Patch skips its own Custom radio when both are active |
-| **Leonida Enhanced Edition** | ✅ | Works with any settings applied: LEE's own Custom radio is skipped gracefully. ⚠️ See the `playlist_button=1` quirk below. |
-  >[!NOTE]
-  > **R3 + D-pad Left = Freecam quirk.** With `playlist_button=1`, **R3 = next playlist**. Leonida
-  > Enhanced Edition and stock VI-Patch bind **Freecam to R3 + D-pad Left**. Because the wheel is held
-  > open with D-pad Left, **R3-while-open lands on R3 + Left = Freecam, so the next-playlist switch never
-  > fires under LEE / VI-Patch**; **L3 = previous playlist is unaffected and works**. The default
-  > `playlist_button` and the standalone case are fine.
-
-> [!TIP]
-> `CAVES.md` lists the exact eboot / own-block / bss byte ranges VI-Radio reserves, so other payload
-> and XML authors can coexist.
-
-## Known issues & fixes
-
-If you're seeing crashes, **back up your saves first**, then try these fixes:
-
-- **Rare crash with ps5-fg-ng (SIGBUS / `copyin`).** Using the radio wheel while
-  ps5-fg-ng is resident can *rarely* crash the game; standalone (with no fg-ng)
-  is unaffected. Fix: load a different save, or **re-save in place** over it
-  (the affected state clears); and avoid the radio wheel while fg-ng is still
-  starting up.
-- **A save that crashes on load with Custom radio.** Load it once and re-save
-  (or load a different save); it then loads fine.
-- **No on-screen feedback for the radio volume** while the radio player is
-  running (the RadVol row is payload-only for now).
-
-## Build
-
-- `build_all.ps1` is the single entry point (player ELF → one outer payload `vi-radio-v<VI_RADIO_VERSION>.elf` for both game versions → artifact hashes); no `-GameVersion` any more.
-- Generator-produced files (never hand-edit): per-version `src/game/<version>/{ri_cave.h,sig_table.h,crg_bytes.h,iconpick2.h,ri_stay_code.h}` (`src/gen_ri_cave_h.ps1`, `src/gen_crg_bytes.py`, `src/asm/gen_ri_stay.py`), per-version tables `src/bindings_common.h`, `src/ver_table.h`, `src/ver_tables.c` (`src/gen_ver_tables.py`), plus `src/cover_worker_cave.h`, `src/vi_radio_elf.h` and `src/own_bootstrap.h` as before.
-- Signature tables: `src/sigs/PPSA38500-01.002.001.txt` and `src/sigs/PPSA38500-01.003.001.txt` (facts + live checks).
-- Verifiers: `verify_jumps.py --game-version <v>`, `verify_payload_refs.py --game-version <v>`, `check_caves.py`, `verify_ri_cave.py`, `verify_generated.py <elf>` — all run by the build for both versions; `src/check_caves.py` validates every reserved range (0 problems required).
-
-## Payload & files
-
-- **Payload:** `vi-radio-v1.1.0.elf` - a standalone ELF, loaded through the PS5 payload loader. One ELF covers GTA VI `01.002.001` and `01.003.001`: the version is detected at startup and the corresponding per-version table is selected.
-- **Config / data:** `/data/vi-radio/` (config `vi-radio.txt`; logs `radio.log` + `player.log`; covers `covers/<n>.rgba`).
-- **Licence:** GNU GPL v3 (see [`LICENSE`](LICENSE)).
-
-## Fellow Custom Radio Mods
-
-VI-Radio isn't the only Custom Radio for GTA VI on PS5. Other active projects worth a look:
-
-- **[FruityMusic](https://github.com/hadobedo/FruityMusic)** (hadobedo) - real-station factory.
-- **[radio305-ps5](https://github.com/ZackBeal/radio305-ps5)** (ZackBeal) - the original no-ptrace inject approach.
-- **[Leonida Enhanced Edition](https://github.com/lowbit/leonida-enhanced-edition)** (lowbit) - the VI-Patch continuation with an integrated Custom Radio.
-- **[GTA6-FM](https://github.com/mastersword64/GTA6-FM)** (mastersword64).
-
-## Credits
-
-VI-Radio stands on other people's work. With thanks:
-
-- **[VI-Patch](https://github.com/ZiZc3/VI-Patch)** (ZiZc3) - the radio and patch infrastructure this derives from.
-- **[lowbit](https://github.com/lowbit)** - contributions to VI-Patch that VI-Radio adapts (wheel-only skip, live label/broadcast, BS.1770 loudness, Kaiser resampler, station-stay, one-player inject), and **[Leonida Enhanced Edition](https://github.com/lowbit/leonida-enhanced-edition)** - plumbing fixes adapted.
-- **[dilalej](https://github.com/dilalej)** - VI-Patch PRs integrated.
-- **[radio305-ps5](https://github.com/ZackBeal/radio305-ps5)** (ZackBeal) - the no-ptrace block-mapper mechanism (re-implemented).
-- **[OnionHEN](https://github.com/aydencharles/onionhen)** (aydencharles) - process / speaker-service shims.
-- **[ps5-payload-sdk](https://github.com/ps5-payload-dev/sdk)** (ps5-payload-dev) - the toolchain.
-- **[dr_libs](https://github.com/mackron/dr_libs)** (mackron) - MP3 / FLAC / WAV decoding.
-- **[stb](https://github.com/nothings/stb)** (nothings) - OGG decoding + cover images.
-- **[minimp3](https://github.com/lieff/minimp3)** (lieff) - MP3 core (via dr_mp3).
-
-**Coexistence / compatibility** (tested against, or referenced; no code reused): [ps5-fg-ng](https://github.com/Swordpdf/ps5-fgng) & [ps5-mvfg](https://github.com/Swordpdf/ps5-mvfg) (Swordpdf); [hadobedo](https://github.com/hadobedo) (ps5-mvfg tests, FruityMusic, FruitBasket); [ViceTuner](https://github.com/HSgod/ViceTuner) (HSgod); [ps5-vicefx](https://github.com/windystrife/ps5-vicefx) (windystrife); [LPZ-Framegen](https://github.com/Lilpez/LPZ-Framegen) (Lilpez); [miami-ytradio](https://github.com/tepaseointenso/miami-ytradio); [PS5-Free-Radio-FM](https://github.com/corgan2222/PS5-Free-Radio-FM); [GTA6-Spotify-Radio](https://github.com/NEKOSAIKO/GTA6-Spotify-Radio); [vice-suite](https://github.com/voidgrain/vice-suite); [ps-patch-system](https://github.com/illusionyy/ps-patch-system). Other payloads that share game-code ranges with VI-Radio are tracked in the project's coexistence notes; they are not sources.
+- **Upstream project:** [`DrJPEG/vi-radio`](https://github.com/DrJPEG/vi-radio) (`v1.1.0`), derived from `VI-Patch` — **GPL-3.0** (see [LICENSE](LICENSE))
+- **Persian Online Edition (`2.v1.1.0-p1`):** [`m-behnam`](https://github.com/m-behnam)
+  - Pure POSIX TCP HTTP/1.1 streaming client (removed `libSceHttp2`/`libSceSsl`)
+  - 6 verified Persian live MP3 stations & configurable `/data/vi-radio-online/stations_v2.txt`
+  - Embedded **`PERSIAN ON AIR`** and **`LOCAL`** neon `128×128` covers
+  - Live PS5 notification song/station display (`toast_song`) compatible with `PS5Farsisaz`
+  - Updated `crt1.o` rebuild of all 3 ELFs for PS5 firmware up to `14.42`

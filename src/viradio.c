@@ -4714,7 +4714,7 @@ int main(void) {
     memset(&sa, 0, sizeof sa); sa.sin_family = AF_INET; sa.sin_port = htons(LOCK_PORT);
     sa.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     if (lock < 0 || bind(lock, (struct sockaddr *)&sa, sizeof sa)) { notify("already running"); return 1; }
-    syscall(SYS_thr_set_name, -1, "vi-radio.elf");   /* distinct identity: payload managers must not see us as VI-Patch */
+    syscall(SYS_thr_set_name, -1, "VI-Radio Persian Online&Local");   /* distinct identity in payload list (m-behnam) */
     mkdir(DIR_, 0777);          /* config / radio dir stay compatible with VI-Patch */
     mkdir(LOGDIR_, 0777);
     mkdir(DIR_ "/sigs", 0777);   /* R0: optional live table override */

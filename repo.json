@@ -1,21 +1,21 @@
 {
-  "name": "VI-Radio",
+  "name": "VI-Radio Persian Online&Local",
   "icons_url": "icons.json?v=1",
   "payloads": [
     {
-      "id": "vi-radio",
-      "name": "VI-Radio",
-      "filename": "vi-radio-v1.1.0.elf",
-      "url": "https://github.com/DrJPEG/vi-radio/releases/download/v1.1.0/vi-radio-v1.1.0.elf",
-      "description": "Standalone lean Custom Radio for GTA VI on PS5 (PPSA38500). One payload for game versions 01.002.001 and 01.003.001: playlists, live labels, live covers, loudness levelling, diegetic in-game radio, built to coexist with other mods.",
-      "version": "v1.1.0",
-      "last_update": "2026-12-29",
+      "id": "vi-radio-persian-online-local",
+      "name": "VI-Radio Persian Online&Local",
+      "filename": "VI-Radio Persian Online&Local.elf",
+      "url": "https://github.com/m-behnam/vi-radio/releases/download/2.v1.1.0-p1/VI-Radio%20Persian%20Online%26Local.elf",
+      "description": "Persian Online Radio (6 live MP3 stations via POSIX TCP HTTP/1.1) + Local Custom Radio for GTA VI on PS5 (PPSA38500). Based on DrJPEG/vi-radio v1.1.0, built for firmware up to 14.42 (tested on 14.42 / game 01.003.001) with custom PERSIAN ON AIR & LOCAL covers and PS5 toast notifications.",
+      "version": "2.v1.1.0-p1",
+      "last_update": "2026-12-30",
       "category": "Game Patches",
-      "checksum": "730c4e7699daa4a59977dda3c470613022848cff295fb1809c29a7772eda0a9f",
-      "author": "DrJPEG",
+      "checksum": "e78bf29791836665c4e9ba406a8ba78aae895ec82faab789167fbb55e76b15f1",
+      "author": "DrJPEG & m-behnam",
       "icon_key": "vi-radio",
-      "details_url": "https://raw.githubusercontent.com/DrJPEG/vi-radio/main/README.md",
-      "source": "https://github.com/DrJPEG/vi-radio"
+      "details_url": "https://raw.githubusercontent.com/m-behnam/vi-radio/main/README.md",
+      "source": "https://github.com/m-behnam/vi-radio"
     }
   ]
 }

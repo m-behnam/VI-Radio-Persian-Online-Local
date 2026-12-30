@@ -172,7 +172,9 @@ size:   .quad 0x40000
 
 def assemble_with_clang():
     """Assemble using clang's integrated assembler (GNU syntax)."""
-    clang = r"C:\Users\Carson\.local\share\retcomm\toolchains\cmake-clang-v1\latest\bin\clang.exe"
+    import shutil
+    clang = shutil.which("clang") or "clang"
+    objcopy = shutil.which("llvm-objcopy") or "llvm-objcopy"
     with tempfile.NamedTemporaryFile(suffix='.s', delete=False, mode='w', encoding='ascii') as f:
         f.write(ASM_SOURCE)
         asm_file = f.name
@@ -186,7 +188,7 @@ def assemble_with_clang():
             print(f"Clang assemble failed: {r.stderr}", file=sys.stderr)
             return None
         # Extract binary from .text section
-        r = subprocess.run([r"C:\Users\Carson\.local\share\retcomm\toolchains\cmake-clang-v1\latest\bin\llvm-objcopy.exe",
+        r = subprocess.run([objcopy,
                            '-O', 'binary', '-j', '.text', obj_file, bin_file],
                           capture_output=True, text=True)
         if r.returncode != 0:

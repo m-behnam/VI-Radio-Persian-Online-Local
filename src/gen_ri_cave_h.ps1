@@ -5,8 +5,8 @@
 # and keeps intermediate files in a temp dir outside the repo.
 $ErrorActionPreference = 'Stop'
 
-$env:PS5_PAYLOAD_SDK = 'D:\OpenCode\cache\opencode\ps5-payload-sdk'
-$env:PATH = 'C:\Users\Carson\.local\share\retcomm\toolchains\cmake-clang-v1\latest\bin;C:\Program Files\LLVM\bin;' + $env:PATH
+if (-not $env:PS5_PAYLOAD_SDK) { throw 'Please set PS5_PAYLOAD_SDK environment variable to your ps5-payload-sdk directory.' }
+$env:PATH = 'C:\Program Files\LLVM\bin;' + $env:PATH
 
 $rootDir = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $srcDir = Join-Path $rootDir 'src'

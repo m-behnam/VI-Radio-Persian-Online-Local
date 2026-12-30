@@ -25,6 +25,9 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include "decoders.h"
+#include "online_stream.h"
+#include "online_cover.h"
+#include "local_cover.h"
 #include "resample.h"                           /* band-limited resampler (lowbit, PR #173) */
 #include "../svc/vr_inject.h"
 #include "onion/proc_dmap.h"
@@ -127,6 +130,7 @@ static int g_shuffle = 1, g_volume = 100, g_mode_car = 1;
 static double g_target = -12;                 /* loudness=: LUFS every song is levelled to (0 = off) */
 static int g_user_pause;                      /* defined below (= 1: starts Off); declared here for autostart= */
 static int g_use_tags = 1;                     /* vi-radio.txt tags=0: song names from file names only (issue #146) */
+static int g_toast_song = 1;                   /* vi-radio.txt toast_song=0: disable PS5 notification on song/station change */
 static void load_settings(void) {
     /* the one settings file is owned by the payload (src/viradio.c): read-only here, never created/deleted */
     char l[128];
@@ -140,6 +144,7 @@ static void load_settings(void) {
             else if (!strncmp(l, "autostart=", 10)) { g_user_pause = atoi(l + 10) == 0; got_autostart = 1; }
             else if (!strncmp(l, "loudness=", 9)) { g_target = atof(l + 9); got_loudness = 1; }
             else if (!strncmp(l, "tags=", 5)) { g_use_tags = atoi(l + 5) != 0; got_tags = 1; }
+            else if (!strncmp(l, "toast_song=", 11)) { g_toast_song = atoi(l + 11) != 0; }
         }
         fclose(f);
     }
@@ -680,7 +685,26 @@ static float track_gain(int i) {
     if (db > 6) db = 6;
     return (float)pow(10, db / 20);
 }
+static int is_online_path(const char *p) { return p && !strncmp(p, "online://", 9); }
+static size_t online_mp3_read(void *user, void *buf, size_t bytes) { (void)user; return online_read(buf, bytes); }
+static int write_online_cover(int k) {
+    char dst[256]; snprintf(dst, sizeof dst, DIR_ "/covers/%d.rgba", k);
+    FILE *f = fopen(dst, "wb");
+    int ok = f && fwrite(ONLINE_COVER_RGBA, 1, sizeof ONLINE_COVER_RGBA, f) == sizeof ONLINE_COVER_RGBA;
+    if (f) fclose(f);
+    L("online cover -> %s %s", dst, ok ? "OK" : "write failed");
+    return ok;
+}
+static int write_local_cover(int k) {
+    char dst[256]; snprintf(dst, sizeof dst, DIR_ "/covers/%d.rgba", k);
+    FILE *f = fopen(dst, "wb");
+    int ok = f && fwrite(LOCAL_COVER_RGBA, 1, sizeof LOCAL_COVER_RGBA, f) == sizeof LOCAL_COVER_RGBA;
+    if (f) fclose(f);
+    L("local default cover -> %s %s", dst, ok ? "OK" : "write failed");
+    return ok;
+}
 static double track_dur(int i) {
+    if (i >= 0 && i < g_nt && is_online_path(g_tracks[i])) return -1;
     if (g_dur[i] == 0) {
         unsigned r = 0, c = 0; vr_dec *d = vr_open(g_tracks[i], &r, &c);
         unsigned long long n = d ? vr_length(d) : 0;
@@ -738,7 +762,7 @@ static void meter_step(void) {
     if (g_m.track < 0) {
         for (int k = 0; k < g_nt && g_m.track < 0; k++) {
             int i = (g_cur + k) % g_nt;
-            if (g_lufs[i] != 0) continue;
+            if (g_lufs[i] != 0 || is_online_path(g_tracks[i])) continue;
             meter_open(i);
             if (!g_m.d) meter_finish();          /* unreadable: stored as -100 */
             else break;
@@ -775,7 +799,7 @@ static void meter_step(void) {
     }
 }
 static void load_loudness(void) {
-    for (int i = 0; i < g_nt; i++) g_fsize[i] = fsize(g_tracks[i]);
+    for (int i = 0; i < g_nt; i++) g_fsize[i] = is_online_path(g_tracks[i]) ? -1 : fsize(g_tracks[i]);
     FILE *f = fopen(LOUD_CACHE, "r"); char line[700]; int hit = 0;
     while (f && fgets(line, sizeof line, f)) {
         double l, dur; long sz; int off = 0;
@@ -861,31 +885,91 @@ static int wait_room(void) {
 static double g_pos_s;                         /* seconds of the current song sent so far */
 static float g_lvl, g_lim = 1;                  /* song level gain (glides), limiter gain */
 static int play(const char *path, double start) {
+    int is_onl = is_online_path(path);
+    int st_idx = is_onl ? atoi(path + 9) : -1;
+    const online_station_t *ost = is_onl ? online_station_get(st_idx) : NULL;
     unsigned rate = 0, ch = 0;
-    vr_dec *d = vr_open(path, &rate, &ch);
-    if (!d) { L("cannot open %s", path); return C_NONE; }
-    g_pos_s = 0;
-    if (start > 0.5 && !vr_seek(d, (unsigned long long)(start * rate))) g_pos_s = start;
-    g_lvl = track_gain(g_cur);
-    notify("📻 %s", title_of(path, g_title, sizeof g_title));
-    if (g_inject) {   /* wheel label lines: station (folder name with folders, else "Custom"), title, artist (if any).
-                         ~n~ = the game's line break. Kept <= 80 bytes: the payload adds the skip hint into a 128-byte label. */
-        char a[32], b[40], c[32]; size_t k;
-        lbl_part(a, sizeof a, g_nf > 1 ? g_f[g_fcur].shown : "Custom", 22);
-        lbl_part(b, sizeof b, g_song_ti, 30);
-        lbl_part(c, sizeof c, g_song_ar, 22);
-        k = (size_t)snprintf(g_ri_title, sizeof g_ri_title, "%s~n~%s", a, b);
-        if (c[0] && k < sizeof g_ri_title) snprintf(g_ri_title + k, sizeof g_ri_title - k, "~n~%s", c);
-        ri_title();
+    vr_dec *d = NULL;
+    if (is_onl) {
+        if (!ost) { L("online: invalid station %s", path); return C_NONE; }
+        /* Show connecting label immediately on the radio wheel */
+        if (g_inject) {
+            char a[32], b[40];
+            lbl_part(a, sizeof a, "Persian On Air", 22);
+            lbl_part(b, sizeof b, ost->name, 30);
+            snprintf(g_ri_title, sizeof g_ri_title, "%s~n~%s~n~Connecting...", a, b);
+            ri_title();
+        }
+        if (online_start(st_idx, Ls) != 0) {
+            L("online: failed to start %s", ost->name);
+            int c = poll_cmd();
+            if (c) return c;
+            for (int w = 0; w < 40; w++) { usleep(50000); if ((c = poll_cmd())) return c; } /* 2 s safe cooldown */
+            return C_NONE;
+        }
+        d = vr_open_stream(online_mp3_read, NULL, &rate, &ch);
+        if (!d) {
+            L("online: cannot open MP3 stream %s", ost->url);
+            online_stop();
+            int c = poll_cmd();
+            if (c) return c;
+            for (int w = 0; w < 40; w++) { usleep(50000); if ((c = poll_cmd())) return c; } /* 2 s safe cooldown */
+            return C_NONE;
+        }
+    } else {
+        d = vr_open(path, &rate, &ch);
+        if (!d) { L("cannot open %s", path); return C_NONE; }
     }
-    L("playing %s (%u Hz, %u ch) at %.0f s, level %.2f", path, rate, ch, g_pos_s, g_lvl);
+    g_pos_s = 0;
+    if (!is_onl && start > 0.5 && !vr_seek(d, (unsigned long long)(start * rate))) g_pos_s = start;
+    g_lvl = is_onl ? 0.7f : track_gain(g_cur);
+    uint32_t icy_seq = 0;
+    if (is_onl) {
+        snprintf(g_title, sizeof g_title, "Persian On Air - %s", ost->name);
+        if (g_toast_song && !g_paused) toast("%s", g_title);
+        if (g_inject) {
+            char a[32], b[40];
+            lbl_part(a, sizeof a, "Persian On Air", 22);
+            lbl_part(b, sizeof b, ost->name, 30);
+            snprintf(g_ri_title, sizeof g_ri_title, "%s~n~%s~n~Live Stream", a, b);
+            ri_title();
+        }
+        L("online playing [%d] %s (%u Hz, %u ch)", st_idx + 1, ost->name, rate, ch);
+    } else {
+        const char *tn = title_of(path, g_title, sizeof g_title);
+        notify("📻 %s", tn);
+        if (g_toast_song && !g_paused) toast("LOCAL - %s", tn);
+        if (g_inject) {   /* wheel label lines: station (folder name with folders, else "Custom"), title, artist (if any).
+                             ~n~ = the game's line break. Kept <= 80 bytes: the payload adds the skip hint into a 128-byte label. */
+            char a[32], b[40], c[32]; size_t k;
+            lbl_part(a, sizeof a, g_nf > 1 ? g_f[g_fcur].shown : "Custom", 22);
+            lbl_part(b, sizeof b, g_song_ti, 30);
+            lbl_part(c, sizeof c, g_song_ar, 22);
+            k = (size_t)snprintf(g_ri_title, sizeof g_ri_title, "%s~n~%s", a, b);
+            if (c[0] && k < sizeof g_ri_title) snprintf(g_ri_title + k, sizeof g_ri_title - k, "~n~%s", c);
+            ri_title();
+        }
+        L("playing %s (%u Hz, %u ch) at %.0f s, level %.2f", path, rate, ch, g_pos_s, g_lvl);
+    }
     static int16_t in[CHUNK * 8];
     static int16_t out[PKT * 2];
     static float outf[PKT * 2];
     rs_t rs;                                     // to 48 kHz (resample.h, lowbit PR #173; was linear interpolation)
-    if (rs_open(&rs, rate, CHUNK)) { L("cannot play %u Hz", rate); vr_close(d); return C_NONE; }
+    if (rs_open(&rs, rate, CHUNK)) { L("cannot play %u Hz", rate); vr_close(d); if (is_onl) online_stop(); return C_NONE; }
     int k = 0, end = 0, cmd = C_NONE;
     while (!end) {
+        if (is_onl && g_inject) {
+            char icy[160];
+            if (online_poll_title(icy, sizeof icy, &icy_seq) && icy[0]) {
+                char a[32], b[40], c[32];
+                lbl_part(a, sizeof a, "Persian On Air", 22);
+                lbl_part(b, sizeof b, ost->name, 26);
+                lbl_part(c, sizeof c, icy, 26);
+                snprintf(g_ri_title, sizeof g_ri_title, "%s~n~%s~n~%s", a, b, c);
+                ri_title();
+                if (g_toast_song && !g_paused) toast("%s: %s", ost->name, icy);
+            }
+        }
         long got = vr_read(d, in, CHUNK);
         if (got > 0) rs_push(&rs, in, got, ch);
         else { rs_flush(&rs); end = 1; }
@@ -893,7 +977,8 @@ static int play(const char *path, double start) {
             if ((k += n) == PKT) {
                 if ((cmd = wait_room())) goto done;
                 /* level (glides to the measured value) and a peak limiter: never above 30000 */
-                float g0 = g_lvl, g1 = g_lvl + (track_gain(g_cur) - g_lvl) * 0.02f, peak = 0;
+                float tgt_g = is_onl ? 0.7f : track_gain(g_cur);
+                float g0 = g_lvl, g1 = g_lvl + (tgt_g - g_lvl) * 0.02f, peak = 0;
                 for (int j = 0; j < PKT * 2; j++) { float v = fabsf(outf[j]) * g1; if (v > peak) peak = v; }
                 if (peak * g_lim > 30000.0f) g_lim = 30000.0f / peak;
                 for (int j = 0; j < PKT; j++) {
@@ -914,6 +999,7 @@ static int play(const char *path, double start) {
 done:
     rs_close(&rs);
     vr_close(d);
+    if (is_onl) online_stop();
     return cmd;
 }
 
@@ -943,19 +1029,32 @@ int main(void) {
     load_settings();
     scan(MUSIC_DIR);
     for (int u = 0; u < 8; u++) { char p[32]; snprintf(p, sizeof p, "/mnt/usb%d/radio", u); scan(p); }
-    if (!g_nt) { toast("no music found in %s or USB:/radio", MUSIC_DIR); return 1; }
-    qsort(g_tracks, g_nt, sizeof g_tracks[0], cmp);
-    if (g_shuffle) {
+    int n_online = online_load_stations();
+    L("online: loaded %d Persian MP3 radio stations", n_online);
+    if (!g_nt && n_online <= 0) { toast("no music found in %s or USB:/radio", MUSIC_DIR); return 1; }
+    if (g_nt > 0) qsort(g_tracks, g_nt, sizeof g_tracks[0], cmp);
+    if (g_shuffle && g_nt > 0) {
         srand((unsigned)time(NULL));
         for (int i = g_nt - 1; i > 0; i--) { int j = rand() % (i + 1); char *x = g_tracks[i]; g_tracks[i] = g_tracks[j]; g_tracks[j] = x; }
     }
-    L("%d tracks, shuffle %d, volume %d, mode %s", g_nt, g_shuffle, g_volume, g_mode_car ? "car" : "always");
+    L("%d local tracks, %d online stations, shuffle %d, volume %d, mode %s", g_nt, n_online, g_shuffle, g_volume, g_mode_car ? "car" : "always");
     {   /* sorting / shuffling moved the tracks: their folder again from the path (parent "radio" = Custom) */
-        for (int t = 0; t < g_nt; t++) {
+        int n_local = g_nt;
+        for (int t = 0; t < n_local; t++) {
             char d[512]; snprintf(d, sizeof d, "%s", g_tracks[t]);
             char *sl = strrchr(d, '/'); if (sl) *sl = 0;
             const char *pn = strrchr(d, '/'); pn = pn ? pn + 1 : d;
             g_tf[t] = folder_of(strcmp(pn, "radio") ? pn : "Custom");
+        }
+        /* Append the dedicated "Persian On Air" playlist with all Persian MP3 streams */
+        int f_onl = -1;
+        if (n_online > 0 && g_nf < MAXF) {
+            f_onl = folder_of("Persian On Air");
+            for (int s = 0; s < n_online && g_nt < MAXT; s++) {
+                char u[32]; snprintf(u, sizeof u, "online://%d", s);
+                g_tf[g_nt] = f_onl;
+                g_tracks[g_nt++] = strdup(u);
+            }
         }
         FILE *ff = fopen(DIR_ "/folders.txt.tmp", "w");
         for (int k = 0; k < g_nf; k++) {
@@ -966,8 +1065,14 @@ int main(void) {
         if (ff) fprintf(ff, "%d\n", g_nf);
         mkdir(DIR_ "/covers", 0777);
         for (int k = 0; k < g_nf; k++) {
-            station_info(k);
-            L("folder %d \"%s\" (shown \"%s\", cover %s): %d songs", k, g_f[k].name, g_f[k].shown, g_f[k].cover ? "yes" : "no", g_f[k].n);
+            if (k == f_onl) {
+                snprintf(g_f[k].shown, sizeof g_f[k].shown, "Persian On Air");
+                g_f[k].cover = write_online_cover(k);
+            } else {
+                station_info(k);
+                if (!g_f[k].cover) g_f[k].cover = write_local_cover(k);
+            }
+            L("folder %d \"%s\" (shown \"%s\", cover %s): %d items", k, g_f[k].name, g_f[k].shown, g_f[k].cover ? "yes" : "no", g_f[k].n);
             if (ff) fprintf(ff, "%d|%d|%d|%s\n", k, g_f[k].n, g_f[k].cover, g_f[k].shown);   /* k|songs|cover 0/1|name */
         }
         if (ff) { fclose(ff); rename(DIR_ "/folders.txt.tmp", DIR_ "/folders.txt"); }

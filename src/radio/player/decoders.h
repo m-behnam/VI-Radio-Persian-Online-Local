@@ -3,6 +3,7 @@
 typedef struct vr_dec vr_dec;
 int vr_is_audio(const char *path);
 vr_dec *vr_open(const char *path, unsigned *rate, unsigned *ch);
+vr_dec *vr_open_stream(size_t (*on_read)(void *user, void *buf, size_t bytes), void *user, unsigned *rate, unsigned *ch);
 long vr_read(vr_dec *d, int16_t *buf, long frames);   /* interleaved s16, *ch channels; 0 = end */
 void vr_close(vr_dec *d);
 unsigned long long vr_length(vr_dec *d);              /* frames, 0 = unknown */

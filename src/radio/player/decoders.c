@@ -49,6 +49,26 @@ vr_dec *vr_open(const char *path, unsigned *rate, unsigned *ch) {
     return d;
 }
 
+vr_dec *vr_open_stream(size_t (*on_read)(void *user, void *buf, size_t bytes), void *user, unsigned *rate, unsigned *ch) {
+    if (!on_read) return NULL;
+    vr_dec *d = calloc(1, sizeof *d);
+    if (!d) return NULL;
+    if (!drmp3_init(&d->mp3, on_read, NULL, NULL, NULL, user, NULL)) {
+        free(d);
+        return NULL;
+    }
+    if (!d->mp3.channels || !d->mp3.sampleRate) {
+        drmp3_uninit(&d->mp3);
+        free(d);
+        return NULL;
+    }
+    d->kind = 1;
+    d->ch = d->mp3.channels;
+    if (rate) *rate = d->mp3.sampleRate;
+    if (ch) *ch = d->mp3.channels;
+    return d;
+}
+
 long vr_read(vr_dec *d, int16_t *buf, long frames) {
     switch (d->kind) {
     case 1: return (long)drmp3_read_pcm_frames_s16(&d->mp3, (drmp3_uint64)frames, buf);
