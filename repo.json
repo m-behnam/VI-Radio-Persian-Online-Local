@@ -5,8 +5,8 @@
     {
       "id": "vi-radio-persian-online-local",
       "name": "VI-Radio Persian Online&Local",
-      "filename": "VI-Radio Persian Online&Local.elf",
-      "url": "https://github.com/m-behnam/vi-radio/releases/download/2.v1.1.0-p1/VI-Radio%20Persian%20Online%26Local.elf",
+      "filename": "VI-Radio.Persian.Online.Local.elf",
+      "url": "https://github.com/m-behnam/vi-radio/releases/download/2.v1.1.0-p1/VI-Radio.Persian.Online.Local.elf",
       "description": "Persian Online Radio (6 live MP3 stations via POSIX TCP HTTP/1.1) + Local Custom Radio for GTA VI on PS5 (PPSA38500). Based on DrJPEG/vi-radio v1.1.0, built for firmware up to 14.42 (tested on 14.42 / game 01.003.001) with custom PERSIAN ON AIR & LOCAL covers and PS5 toast notifications.",
       "version": "2.v1.1.0-p1",
       "last_update": "2026-12-30",
