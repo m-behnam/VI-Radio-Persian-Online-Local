@@ -4,7 +4,7 @@
 
 **پیلود مستقل رادیو آنلاین فارسی + پخش موزیک لوکال برای GTA VI روی PS5**
 
-[![Version](https://img.shields.io/badge/version-2.v1.1.0--p1-ff2e93?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/version-v1.1.0--p1.2-ff2e93?style=flat-square)](#)
 [![PS5 Firmware](https://img.shields.io/badge/PS5_FW-5.00_to_14.42-00d4ff?style=flat-square)](#)
 [![Game Version](https://img.shields.io/badge/GTA_VI-01.002.001_%7C_01.003.001-8a2be2?style=flat-square)](#)
 [![Streaming](https://img.shields.io/badge/engine-POSIX_TCP_HTTP%2F1.1-00c853?style=flat-square)](#)
@@ -133,7 +133,7 @@ vi-radio-online/
 
 ---
 
-## تأیید فنی و ایمنی (`2.v1.1.0-p1`)
+## تأیید فنی و ایمنی (`v1.1.0-p1.2`)
 
 - **ثابت‌های فریمور `14.42`:** `0x14230000` (**3×**)، `0x14400000` (**3×**) و `0x14420000` (**3×**) — تأییدشده در هر سه `ELF`.
 - **کتابخانه‌های `vi-radio-pl.elf`:** فقط `libkernel_web.sprx`، `libSceLibcInternal.sprx` و `libSceNet.sprx` (کاملاً بدون `libSceHttp2` و `libSceSsl`).
@@ -145,7 +145,7 @@ vi-radio-online/
 ## سازندگان و لایسنس
 
 - **پروژه پایه:** [`DrJPEG/vi-radio`](https://github.com/DrJPEG/vi-radio) (`v1.1.0`) — برگرفته از `VI-Patch` — لایسنس **`GPL-3.0`** ([LICENSE](LICENSE))
-- **نسخه آنلاین فارسی (`2.v1.1.0-p1`):** [`m-behnam`](https://github.com/m-behnam)
+- **نسخه آنلاین فارسی (`v1.1.0-p1.2`):** [`m-behnam`](https://github.com/m-behnam)
   - استریم مستقیم `POSIX TCP HTTP/1.1` (حذف کامل `libSceHttp2`/`libSceSsl`)
   - ۶ ایستگاه فارسی تست‌شده و فایل تنظیمات `/data/vi-radio-online/stations_v2.txt`
   - طراحی و تعبیه کاورهای نئونی **`PERSIAN ON AIR`** و **`LOCAL`** (`128×128`)

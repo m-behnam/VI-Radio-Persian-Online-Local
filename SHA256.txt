@@ -1,4 +1,4 @@
-﻿VI-Radio Persian Online&Local (2.v1.1.0-p1) - PS5 14.42 Final Release (2026-12-30)
+﻿VI-Radio Persian Online&Local (v1.1.0-p1.2) - PS5 14.42 Final Release (2026-12-30)
 ================================================================================
 Original Base: https://github.com/DrJPEG/vi-radio (v1.1.0)
 Modified & Extended by: m-behnam

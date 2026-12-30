@@ -1,4 +1,4 @@
-// VI-Radio Persian Online&Local (2.v1.1.0-p1) — Modified & extended by m-behnam (based on DrJPEG/vi-radio)
+// VI-Radio Persian Online&Local (v1.1.0-p1.2) — Modified & extended by m-behnam (based on DrJPEG/vi-radio)
 // Pure POSIX TCP socket HTTP/1.1 streaming client.
 // Replaces libSceHttp2 + libSceSsl completely to eliminate kernel-panic risk, hidden Sony
 // threads, and SSL hangs. Instant cancellation via shutdown/close(sock), 301/302 redirect

@@ -4,7 +4,7 @@
 
 **Persian Online Radio + Local Custom Radio payload for GTA VI on PS5**
 
-[![Version](https://img.shields.io/badge/version-2.v1.1.0--p1-ff2e93?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/version-v1.1.0--p1.2-ff2e93?style=flat-square)](#)
 [![PS5 Firmware](https://img.shields.io/badge/PS5_FW-5.00_to_14.42-00d4ff?style=flat-square)](#)
 [![Game Version](https://img.shields.io/badge/GTA_VI-01.002.001_%7C_01.003.001-8a2be2?style=flat-square)](#)
 [![Streaming](https://img.shields.io/badge/engine-POSIX_TCP_HTTP%2F1.1-00c853?style=flat-square)](#)
@@ -124,7 +124,7 @@ vi-radio-online/
 
 ---
 
-## Verification & Safety (`2.v1.1.0-p1`)
+## Verification & Safety (`v1.1.0-p1.2`)
 
 - **Firmware `14.42` constants:** `0x14230000` (**3×**), `0x14400000` (**3×**), `0x14420000` (**3×**) verified across all 3 embedded ELFs.
 - **Player dynamic deps (`NEEDED`):** `libkernel_web.sprx`, `libSceLibcInternal.sprx`, `libSceNet.sprx` (no `libSceHttp2`, no `libSceSsl`).
@@ -146,7 +146,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build_all.ps1
 ## Credits & License
 
 - **Upstream project:** [`DrJPEG/vi-radio`](https://github.com/DrJPEG/vi-radio) (`v1.1.0`), derived from `VI-Patch` — **GPL-3.0** (see [LICENSE](LICENSE))
-- **Persian Online Edition (`2.v1.1.0-p1`):** [`m-behnam`](https://github.com/m-behnam)
+- **Persian Online Edition (`v1.1.0-p1.2`):** [`m-behnam`](https://github.com/m-behnam)
   - Pure POSIX TCP HTTP/1.1 streaming client (removed `libSceHttp2`/`libSceSsl`)
   - 6 verified Persian live MP3 stations & configurable `/data/vi-radio-online/stations_v2.txt`
   - Embedded **`PERSIAN ON AIR`** and **`LOCAL`** neon `128×128` covers
