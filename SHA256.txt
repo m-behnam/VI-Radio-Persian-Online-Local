@@ -18,7 +18,7 @@ Game Versions Supported: 01.002.001, 01.003.001 (PPSA38500 / PPSA01547)
 Firmware Supported: Up to 14.42 (0x14230000, 0x14400000, 0x14420000 verified 3x in final ELF)
 
 Artifacts:
-  VI-Radio Persian Online&Local.elf (1,185,832 bytes)
+  VI-Radio-Persian-Online-Local-v1.1.0-p2.1.elf (1,185,832 bytes)
     SHA256: 6F614BE2D193BF5FACFB677C5B11D9A26C4458AF47F99AB0EA96989F6359A115
 
   source\src\radio\vi-radio-pl.elf (875,536 bytes)

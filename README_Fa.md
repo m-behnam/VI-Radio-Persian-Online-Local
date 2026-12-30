@@ -26,6 +26,34 @@
 
 ---
 
+## اسکرین‌شات‌ها و ویدئوی دمو (تست واقعی روی PS5 `14.42` کنار فارسی‌ساز `PS5Farsisaz`)
+
+<div align="center">
+
+**بخش آنلاین (`Persian On Air`) — نمایش مستقیم نام ایستگاه، آهنگ و راهنمای دکمه‌ها**
+<br>
+<img src="media/preview-online.jpg" width="760" alt="Persian On Air In-Game Radio HUD">
+
+<br>
+
+**بخش لوکال (`LOCAL`) — نمایش مستقیم نام پوشه، آهنگ، خواننده و راهنمای دکمه‌ها**
+<br>
+<img src="media/preview-local.jpg" width="760" alt="Local Custom Radio In-Game HUD">
+
+<br>
+
+**نمای کامل داخل بازی — هماهنگی ۱۰۰٪ کنار فارسی‌ساز `PS5Farsisaz`**
+<br>
+<img src="media/preview-full.jpg" width="760" alt="Full In-Game View with PS5Farsisaz">
+
+<br>
+
+[![دانلود / مشاهده ویدئوی دمو](https://img.shields.io/badge/▶_مشاهده_/_دانلود_ویدئوی_دمو-MP4_(30MB)-ff2e93?style=for-the-badge)](https://github.com/m-behnam/VI-Radio-Persian-Online-Local/releases/download/v1.1.0-p2.1/VI-Radio-Persian-Online-Local-v1.1.0-p2.1-Demo.mp4)
+
+</div>
+
+---
+
 ## ویژگی‌ها
 
 - **دو بخش کامل داخل پخش رادیو بازی (`Custom`):**
@@ -96,7 +124,7 @@ Station Name|http://your-stream-url/stream
 4. پیلود **`VI-Radio Persian Online&Local`** را مستقیم از لیست نصب و آپدیت کنید.
 
 ### روش ۲: نصب دستی
-1. فایل **`VI-Radio Persian Online&Local.elf`** را (قبل از اجرای بازی) از طریق Payload Manager یا `elfldr` (پورت `9021`) به PS5 ارسال کنید.
+1. فایل **`VI-Radio-Persian-Online-Local-v1.1.0-p2.1.elf`** را (قبل از اجرای بازی) از طریق Payload Manager یا `elfldr` (پورت `9021`) به PS5 ارسال کنید.
    - *(مهم: هم‌زمان نسخه قدیمی `vi-radio` را اجرا نکنید.)*
 2. برای موزیک لوکال، آهنگ‌ها را در `/data/vi-radio/music/<PlaylistName>/` (یا `USB:/radio/`) بریزید. اگر داخل پوشه `cover.png` یا `cover.jpg` بگذارید، همان نمایش داده می‌شود؛ در غیر این صورت کاور نئونی **`LOCAL`** به‌صورت خودکار نمایش داده می‌شود.
 3. بازی را اجرا کنید، سوار ماشین شوید، پخش رادیو را باز کنید (`D-pad Left`) و ایستگاه **`Custom`** را انتخاب کنید.
@@ -122,14 +150,15 @@ Station Name|http://your-stream-url/stream
 
 ```text
 vi-radio-online/
-├── VI-Radio Persian Online&Local.elf  # پیلود نهایی آماده ارسال به PS5
-├── persian-on-air-cover.png           # پیش‌نمایش کاور آنلاین (128x128)
-├── local-default-cover.png            # پیش‌نمایش کاور پیش‌فرض لوکال (128x128)
-├── LICENSE                            # لایسنس GPL-3.0
-├── README.md                          # راهنمای انگلیسی
-├── README_Fa.md                       # راهنمای فارسی (همین فایل)
-├── SHA256.txt                         # هش‌های SHA256 و مشخصات فنی بیلد
-└── source/                            # سورس کامل و اصلاح‌شده
+├── VI-Radio-Persian-Online-Local-v1.1.0-p2.1.elf  # پیلود نهایی آماده ارسال به PS5 (همراه با نسخه برای Payload Manager)
+├── media/                                         # اسکرین‌شات‌های واقعی داخل بازی
+├── persian-on-air-cover.png                       # پیش‌نمایش کاور آنلاین (128x128)
+├── local-default-cover.png                        # پیش‌نمایش کاور پیش‌فرض لوکال (128x128)
+├── LICENSE                                        # لایسنس GPL-3.0
+├── README.md                                      # راهنمای انگلیسی
+├── README_Fa.md                                   # راهنمای فارسی (همین فایل)
+├── SHA256.txt                                     # هش‌های SHA256 و مشخصات فنی بیلد
+└── source/                                        # سورس کامل و اصلاح‌شده
 ```
 
 ---

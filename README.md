@@ -24,6 +24,34 @@
 
 ---
 
+## Screenshots & Demo Video (PS5 `14.42` + `PS5Farsisaz`)
+
+<div align="center">
+
+**Online (`Persian On Air`) — Live Station, Song Info & Button Hints**
+<br>
+<img src="media/preview-online.jpg" width="760" alt="Persian On Air In-Game Radio HUD">
+
+<br>
+
+**Local (`LOCAL`) — Playlist, Track Title, Artist & Button Hints**
+<br>
+<img src="media/preview-local.jpg" width="760" alt="Local Custom Radio In-Game HUD">
+
+<br>
+
+**Full In-Game View — 100% Coexistence with `PS5Farsisaz` Persian Localization**
+<br>
+<img src="media/preview-full.jpg" width="760" alt="Full In-Game View with PS5Farsisaz">
+
+<br>
+
+[![Watch Gameplay Demo (MP4)](https://img.shields.io/badge/▶_Watch_/_Download_Gameplay_Demo-MP4_(30MB)-ff2e93?style=for-the-badge)](https://github.com/m-behnam/VI-Radio-Persian-Online-Local/releases/download/v1.1.0-p2.1/VI-Radio-Persian-Online-Local-v1.1.0-p2.1-Demo.mp4)
+
+</div>
+
+---
+
 ## Features
 
 - **Two sections inside the in-game radio wheel (`Custom`):**
@@ -88,7 +116,7 @@ Edit `/data/vi-radio-online/stations_v2.txt` using `Station Name|http://stream-u
 4. Install and update **`VI-Radio Persian Online&Local`** directly from the list.
 
 ### Option 2: Manual
-1. Send **`VI-Radio Persian Online&Local.elf`** via `elfldr` (port `9021`) or Payload Manager *before* launching GTA VI. Do not run alongside the original `vi-radio` payload.
+1. Send **`VI-Radio-Persian-Online-Local-v1.1.0-p2.1.elf`** via `elfldr` (port `9021`) or Payload Manager *before* launching GTA VI. Do not run alongside the original `vi-radio` payload.
 2. Place local audio files under `/data/vi-radio/music/<PlaylistName>/` (or `USB:/radio/`). Optional `cover.png` / `cover.jpg` overrides the default `LOCAL` cover.
 3. Launch GTA VI, get in a vehicle, open the radio wheel (`D-pad Left`), and select **Custom**.
 
@@ -113,14 +141,15 @@ Edit `/data/vi-radio-online/stations_v2.txt` using `Station Name|http://stream-u
 
 ```text
 vi-radio-online/
-├── VI-Radio Persian Online&Local.elf  # Final PS5 payload (upload to GitHub Releases)
-├── persian-on-air-cover.png           # Online cover preview (128x128)
-├── local-default-cover.png            # Local default cover preview (128x128)
-├── LICENSE                            # GPL-3.0 license
-├── README.md                          # English documentation (this file)
-├── README_Fa.md                       # Persian documentation
-├── SHA256.txt                         # SHA256 hashes & build metadata
-└── source/                            # Full modified source code
+├── VI-Radio-Persian-Online-Local-v1.1.0-p2.1.elf  # Final PS5 payload (versioned for Payload Manager)
+├── media/                                         # In-game HUD screenshots
+├── persian-on-air-cover.png                       # Online cover preview (128x128)
+├── local-default-cover.png                        # Local default cover preview (128x128)
+├── LICENSE                                        # GPL-3.0 license
+├── README.md                                      # English documentation (this file)
+├── README_Fa.md                                   # Persian documentation
+├── SHA256.txt                                     # SHA256 hashes & build metadata
+└── source/                                        # Full modified source code
 ```
 
 ---
