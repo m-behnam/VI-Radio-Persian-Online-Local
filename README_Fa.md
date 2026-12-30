@@ -155,17 +155,23 @@ Station Name|http://your-stream-url/stream
 ## ساختار فایل‌ها
 
 ```text
-vi-radio-online/
-├── VI-Radio-Persian-Online-Local-v1.1.0-p2.1.elf  # پیلود نهایی آماده ارسال به PS5 (همراه با نسخه برای Payload Manager)
-├── media/                                         # اسکرین‌شات‌های واقعی داخل بازی
-├── persian-on-air-cover.png                       # پیش‌نمایش کاور آنلاین (128x128)
-├── local-default-cover.png                        # پیش‌نمایش کاور پیش‌فرض لوکال (128x128)
-├── LICENSE                                        # لایسنس GPL-3.0
-├── README.md                                      # راهنمای انگلیسی
-├── README_Fa.md                                   # راهنمای فارسی (همین فایل)
-├── SHA256.txt                                     # هش‌های SHA256 و مشخصات فنی بیلد
-└── source/                                        # سورس کامل و اصلاح‌شده
+VI-Radio-Persian-Online-Local/
+├── src/                      # سورس کامل و اصلاح‌شده پیلود و پخش‌کننده رادیو
+├── tools/                    # اسکریپت‌های کمکی بیلد و Payload Manager
+├── media/                    # اسکرین‌شات‌های واقعی داخل بازی و GIF دمو
+├── build_all.ps1             # اسکریپت اصلی بیلد پیلود
+├── repo.json                 # فایل معرفی ریپو برای PS5 Payload Manager
+├── icons.json                # آیکون‌های Payload Manager
+├── persian-on-air-cover.png  # پیش‌نمایش کاور آنلاین (128x128)
+├── local-default-cover.png   # پیش‌نمایش کاور پیش‌فرض لوکال (128x128)
+├── CHANGELOG.md              # تاریخچه تغییرات نسخه‌ها
+├── SHA256.txt                # هش‌های SHA256 و مشخصات فنی بیلد
+├── README.md                 # راهنمای انگلیسی
+├── README_Fa.md              # راهنمای فارسی (همین فایل)
+└── LICENSE                   # لایسنس GPL-3.0
 ```
+
+> **نکته:** فایل پیلود آماده (`VI-Radio-Persian-Online-Local-v1.1.0-p2.1.elf`) و ویدئوی کامل دمو (`MP4`) در بخش [Releases گیت‌هاب](https://github.com/m-behnam/VI-Radio-Persian-Online-Local/releases/latest) قرار دارند.
 
 ---
 

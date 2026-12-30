@@ -146,17 +146,23 @@ Edit `/data/vi-radio-online/stations_v2.txt` using `Station Name|http://stream-u
 ## Folder Structure
 
 ```text
-vi-radio-online/
-├── VI-Radio-Persian-Online-Local-v1.1.0-p2.1.elf  # Final PS5 payload (versioned for Payload Manager)
-├── media/                                         # In-game HUD screenshots
-├── persian-on-air-cover.png                       # Online cover preview (128x128)
-├── local-default-cover.png                        # Local default cover preview (128x128)
-├── LICENSE                                        # GPL-3.0 license
-├── README.md                                      # English documentation (this file)
-├── README_Fa.md                                   # Persian documentation
-├── SHA256.txt                                     # SHA256 hashes & build metadata
-└── source/                                        # Full modified source code
+VI-Radio-Persian-Online-Local/
+├── src/                      # Full modified C/ASM payload & radio player source code
+├── tools/                    # Build & Payload Manager helper scripts
+├── media/                    # In-game HUD screenshots & animated switching demo GIF
+├── build_all.ps1             # Master build script (emits dual-version PS5 payload ELF)
+├── repo.json                 # PS5 Payload Manager repository manifest
+├── icons.json                # Payload Manager icon definitions
+├── persian-on-air-cover.png  # Online cover preview (128x128)
+├── local-default-cover.png   # Local default cover preview (128x128)
+├── CHANGELOG.md              # Release history
+├── SHA256.txt                # SHA256 hashes & build metadata
+├── README.md                 # English documentation (this file)
+├── README_Fa.md              # Persian documentation
+└── LICENSE                   # GPL-3.0 license
 ```
+
+> **Note:** The prebuilt payload (`VI-Radio-Persian-Online-Local-v1.1.0-p2.1.elf`) and full gameplay demo (`MP4`) are attached to [GitHub Releases](https://github.com/m-behnam/VI-Radio-Persian-Online-Local/releases/latest).
 
 ---
 
@@ -171,7 +177,7 @@ vi-radio-online/
 
 ## Building from Source
 
-From inside `source\`, with `PS5_PAYLOAD_SDK` (updated `crt1.o` for `14.42`) and `LLVM` (`clang`, `ld.lld`, `llvm-objcopy`) configured:
+From the repository root, with `PS5_PAYLOAD_SDK` (updated `crt1.o` for `14.42`) and `LLVM` (`clang`, `ld.lld`, `llvm-objcopy`) configured:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build_all.ps1

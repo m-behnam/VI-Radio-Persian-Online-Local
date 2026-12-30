@@ -21,10 +21,10 @@ Artifacts:
   VI-Radio-Persian-Online-Local-v1.1.0-p2.1.elf (1,185,832 bytes)
     SHA256: 6F614BE2D193BF5FACFB677C5B11D9A26C4458AF47F99AB0EA96989F6359A115
 
-  source\src\radio\vi-radio-pl.elf (875,536 bytes)
+  src\radio\vi-radio-pl.elf (875,536 bytes)
     SHA256: 71C03D207AE4FA5D4D3AA2FB0B712CC924B867C376FAAF0B304C8548410092FF
 
-  source\src\radio\svc\vi_radio_svc.elf (112,688 bytes)
+  src\radio\svc\vi_radio_svc.elf (112,688 bytes)
     SHA256: 62CA19F341D12390D3063F5AFFDAD5B73400094746A3ED65F981C420A957574A
 
   persian-on-air-cover.png (128x128 preview of PERSIAN ON AIR cover)
