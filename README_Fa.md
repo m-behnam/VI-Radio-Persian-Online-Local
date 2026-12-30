@@ -90,7 +90,7 @@ Station Name|http://your-stream-url/stream
 2. از بخش **Settings** گزینه **Multiple / Third-Party Payload Sources** را فعال کنید.
 3. وارد **Manage Sources → + Add Source** شوید و لینک خام `repo.json` را اضافه کنید:
    ```text
-   https://raw.githubusercontent.com/m-behnam/vi-radio/main/repo.json
+   https://raw.githubusercontent.com/m-behnam/VI-Radio-Persian-Online-Local/main/repo.json
    ```
 4. پیلود **`VI-Radio Persian Online&Local`** را مستقیم از لیست نصب و آپدیت کنید.
 

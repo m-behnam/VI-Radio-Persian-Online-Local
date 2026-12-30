@@ -82,7 +82,7 @@ Edit `/data/vi-radio-online/stations_v2.txt` using `Station Name|http://stream-u
 2. Under **Settings**, enable **Multiple / Third-Party Payload Sources**.
 3. Go to **Manage Sources → + Add Source** and add:
    ```text
-   https://raw.githubusercontent.com/m-behnam/vi-radio/main/repo.json
+   https://raw.githubusercontent.com/m-behnam/VI-Radio-Persian-Online-Local/main/repo.json
    ```
 4. Install and update **`VI-Radio Persian Online&Local`** directly from the list.
 
