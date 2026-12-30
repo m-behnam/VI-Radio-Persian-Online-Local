@@ -1,11 +1,14 @@
-﻿VI-Radio Persian Online&Local (v1.1.0-p1.2) - PS5 14.42 Final Release (2026-12-30)
+﻿VI-Radio Persian Online&Local (v1.1.0-p2.1) - PS5 14.42 Final Release (2026-12-31)
 ================================================================================
 Original Base: https://github.com/DrJPEG/vi-radio (v1.1.0)
 Modified & Extended by: m-behnam
+  - Native in-game radio HUD label & button hints (L2/R2 Skip Song, Square/Circle Playlist)
+    coexisting seamlessly with Persian localization payloads (PS5Farsisaz) via private
+    vtable clone (RI_LBL_VT at 0xE884610) — leaves shared TEXT_VTABLE_RVA untouched
+  - Disabled PS5 debug/toast song notifications by default (toast_song=0; optional toast_song=1)
   - Pure POSIX TCP HTTP/1.1 Persian Online Radio streaming (zero libSceHttp2/libSceSsl)
   - 6 verified Persian MP3 live stations (/data/vi-radio-online/stations_v2.txt)
   - Embedded 128x128 neon covers: "PERSIAN ON AIR" (online) & "LOCAL" (local default)
-  - PS5 toast notifications for live station/song titles (toast_song=1 default)
   - Safe offline timeouts (5s) + 2s cooldown + instant switch back to Local
   - Rebuilt all 3 ELFs with updated crt1.o for PS5 firmware 14.42
 
@@ -15,11 +18,11 @@ Game Versions Supported: 01.002.001, 01.003.001 (PPSA38500 / PPSA01547)
 Firmware Supported: Up to 14.42 (0x14230000, 0x14400000, 0x14420000 verified 3x in final ELF)
 
 Artifacts:
-  VI-Radio Persian Online&Local.elf (1,185,712 bytes)
-    SHA256: E78BF29791836665C4E9BA406A8BA78AAE895EC82FAAB789167FBB55E76B15F1
+  VI-Radio Persian Online&Local.elf (1,185,832 bytes)
+    SHA256: 6F614BE2D193BF5FACFB677C5B11D9A26C4458AF47F99AB0EA96989F6359A115
 
   source\src\radio\vi-radio-pl.elf (875,536 bytes)
-    SHA256: F6B91493B1F377789D2C511E7DB6AE2A56D6DD94D1F13BBDDD90CA84098F6440
+    SHA256: 71C03D207AE4FA5D4D3AA2FB0B712CC924B867C376FAAF0B304C8548410092FF
 
   source\src\radio\svc\vi_radio_svc.elf (112,688 bytes)
     SHA256: 62CA19F341D12390D3063F5AFFDAD5B73400094746A3ED65F981C420A957574A

@@ -3489,6 +3489,14 @@ static void ri_stay(void) {
    checked (class + the rest of "Thrillbilly Mud Club Radio") and filled into the capture slot, so rc_cap_poll finishes
    before anyone opens the wheel. Not that object: the capture waits for the wheel as before. */
 static uint64_t g_lbl_obj, g_lbl_orig; static char g_lbl_last[RI_LBL_N]; static int g_lbl_on;
+/* Translator coexistence (e.g. PS5Farsisaz): keep RI_LBL_OBJ on a private vtable clone whose
+ * GetString slot (+0x10) points directly to the game's original unhooked GetString, leaving the
+ * shared TEXT_VTABLE_RVA untouched so every other text in the game stays translated. */
+#define RI_LBL_VT_BASE 0xE884600u
+#define RI_LBL_VT      0xE884610u
+static uint64_t g_lbl_getstr_orig;
+static int      g_lbl_vt_ready;
+static int      g_lbl_vt_restores;
 /* PR #215: label re-arm machinery */
 static uint64_t g_lbl_good, g_lbl_lost;
 static uint32_t g_lbl_calls;
@@ -3531,6 +3539,98 @@ static void ri_label_fine(uint64_t obj) {
     g_lbl_lost = 0;
 }
 
+static int ri_is_eboot_text(uint64_t va) {
+    return g_base && va >= g_base && va < g_base + 0x8F69000ull;
+}
+
+/* Recover the game's original GetString function VA from TEXT_VTABLE_RVA + 0x10.
+ * If no translator has hooked it yet, slot_fn is already inside eboot .text.
+ * If a translator (e.g. PS5Farsisaz) already hooked it, inspect its hook prologue to
+ * locate its saved {vtable, orig_fn} pair in its shared context. Returns 0 on failure. */
+static uint64_t ri_extract_orig_getstring(uint64_t slot_fn, uint64_t orig_vt) {
+    if (ri_is_eboot_text(slot_fn)) return slot_fn;
+    uint64_t cur = slot_fn;
+    uint8_t code[48];
+    for (int hop = 0; hop < 3; hop++) {
+        if (rc_rd(cur, code, sizeof code)) return 0;
+        if (code[0] == 0xE9) {
+            int32_t rel = 0; memcpy(&rel, code + 1, 4);
+            cur = cur + 5 + (int64_t)rel;
+            continue;
+        }
+        if (code[0] == 0x48 && code[1] == 0xB8 && code[10] == 0xFF && code[11] == 0xE0) {
+            memcpy(&cur, code + 2, 8);
+            continue;
+        }
+        if (code[0] == 0x49 && code[1] == 0xBB && code[10] == 0x41 && code[11] == 0xFF && code[12] == 0xE3) {
+            memcpy(&cur, code + 2, 8);
+            continue;
+        }
+        break;
+    }
+    if (ri_is_eboot_text(cur)) return cur;
+    for (int i = 0; i <= 36; i++) {
+        if (code[i] != 0xE8) continue;
+        int32_t rel = 0; memcpy(&rel, code + i + 1, 4);
+        uint64_t getter = cur + (uint64_t)i + 5 + (int64_t)rel;
+        uint8_t g[12];
+        if (rc_rd(getter, g, sizeof g)) continue;
+        if (g[0] != 0x48 || g[1] != 0xB8 || g[10] != 0xC3) continue;
+        uint64_t state_ptr = 0, ctx = 0;
+        memcpy(&state_ptr, g + 2, 8);
+        if (!state_ptr || rc_rd(state_ptr, &ctx, 8) || ctx < 0x10000ull) continue;
+        int32_t cnt = 0;
+        if (rc_rd(ctx + 0x370, &cnt, 4) || cnt <= 0 || cnt > 32) continue;
+        for (int j = 0; j < cnt; j++) {
+            uint64_t pair[2] = {0, 0};
+            if (rc_rd(ctx + 0x270 + (uint64_t)j * 16, pair, sizeof pair)) break;
+            if (pair[0] == orig_vt && ri_is_eboot_text(pair[1])) return pair[1];
+        }
+    }
+    return 0;
+}
+
+static void ri_label_vtable_ensure(uint64_t obj, uint64_t cur_vt) {
+    uint64_t orig_vt = g_base + TEXT_VTABLE_RVA;
+    uint64_t priv_vt = g_base + RI_LBL_VT;
+    uint64_t shared_fn = 0;
+    if (rc_rd(orig_vt + 0x10, &shared_fn, 8) || !shared_fn) return;
+    if (!g_lbl_getstr_orig) {
+        g_lbl_getstr_orig = ri_extract_orig_getstring(shared_fn, orig_vt);
+        if (g_lbl_getstr_orig) {
+            lg("Radio inject: captured original GetString %llx (shared slot %llx)",
+               (unsigned long long)g_lbl_getstr_orig, (unsigned long long)shared_fn);
+        }
+    }
+    if (!g_lbl_getstr_orig) return;
+    /* No translator hooking TEXT_VTABLE_RVA: keep stock vtable untouched. */
+    if (cur_vt == orig_vt && shared_fn == g_lbl_getstr_orig) return;
+
+    if (!g_lbl_vt_ready) {
+        uint8_t vbuf[0x90];
+        if (rc_rd(orig_vt - 0x10, vbuf, sizeof vbuf)) return;
+        memcpy(vbuf + 0x20, &g_lbl_getstr_orig, 8);   /* slot +0x10 relative to priv_vt (+0x10 from base) */
+        if (phys_rw(g_base + RI_LBL_VT_BASE, vbuf, sizeof vbuf, 1)) return;
+        g_lbl_vt_ready = 1;
+    }
+    if (cur_vt != priv_vt) {
+        if (!rc_wr(obj, &priv_vt, 8)) {
+            lg("Radio inject: switched wheel label object %llx to private vtable %llx (translator coexistence)",
+               (unsigned long long)obj, (unsigned long long)priv_vt);
+            g_lv_req = 1; g_lv_req_t = now_ms();
+        }
+    }
+    uint64_t priv_fn = 0;
+    if (!phys_rw(priv_vt + 0x10, &priv_fn, 8, 0) && priv_fn != g_lbl_getstr_orig) {
+        if (!phys_rw(priv_vt + 0x10, &g_lbl_getstr_orig, 8, 1)) {
+            g_lbl_vt_restores++;
+            lg("Radio inject: restored private vtable GetString %llx (was %llx, restores=%d)",
+               (unsigned long long)g_lbl_getstr_orig, (unsigned long long)priv_fn, g_lbl_vt_restores);
+            g_lv_req = 1; g_lv_req_t = now_ms();
+        }
+    }
+}
+
 /* Find the station name text object: the known-good fixed VA (RI_LBL_OBJ, as v0.2.0-beta used),
    guarded by the same vtable check ri_label() applies. The broken text_store walk is skipped.
    Returns the object pointer, or 0 if the guard fails. */
@@ -3538,7 +3638,7 @@ static uint64_t ri_find_name_object(void) {
     if (!g_base) return 0;
     uint64_t obj = RI_LBL_OBJ, vt = 0;
     if (rc_rd(obj, &vt, 8)) return 0;
-    if (vt != g_base + TEXT_VTABLE_RVA) return 0;
+    if (vt != g_base + TEXT_VTABLE_RVA && !(g_lbl_vt_ready && vt == g_base + RI_LBL_VT)) return 0;
     return obj;
 }
 
@@ -3549,7 +3649,8 @@ static void ri_label(void) {
 
     uint64_t vt = 0, str = 0, a = g_base + RI_LBL_A, b = g_base + RI_LBL_B;
     if (rc_rd(obj, &vt, 8)) { ri_label_lost(obj, "is gone (unreadable): the game rebuilt its text"); return; }
-    if (vt != g_base + TEXT_VTABLE_RVA || rc_rd(obj + 8, &str, 8) || !str) { ri_label_lost(obj, "is no text object any more: the game rebuilt its text"); return; }
+    int vt_ok = (vt == g_base + TEXT_VTABLE_RVA) || (g_lbl_vt_ready && vt == g_base + RI_LBL_VT);
+    if (!vt_ok || rc_rd(obj + 8, &str, 8) || !str) { ri_label_lost(obj, "is no text object any more: the game rebuilt its text"); return; }
     int mine = str == a || str == b;
     if (obj != g_lbl_obj) { g_lbl_obj = obj; g_lbl_orig = 0; g_lbl_last[0] = 0; }
     if (!mine) {   /* take the object only while it still holds the hidden station's own name: if the game reused it for
@@ -3568,6 +3669,7 @@ static void ri_label(void) {
         g_lbl_orig = str; g_lbl_last[0] = 0;
         lg("Radio inject: wheel label object %llx (string %llx)", (unsigned long long)obj, (unsigned long long)str);
     }
+    ri_label_vtable_ensure(obj, vt);
     ri_label_fine(obj);                          /* the label works with this object (PR #215) */
     /* radio on (any station, like the game's stations) held 0.5 s, and a song name from the player */
     uint64_t ro = 0; uint8_t on = 0; char song[128] = {0}, t[RI_LBL_N], now[RI_LBL_N];
@@ -4608,7 +4710,7 @@ static void cw_poll_request(uint64_t base) {
 static void game_loop(pid_t pid, uint64_t base) {
     g_pid = pid; g_base = base; g_game = 1; g_cave = 0; g_mem_t = g_mem_p = 0;
     g_rv_last = -1;   /* new game: the rows start empty, put the saved values back */
-    g_rc_state = 0; g_rc_stable = 0; g_rc_obj = 0; g_rc_play = 0; g_ri = 0; g_ri_target = 0xFFFF; g_ri_st = 0; g_ri_blank = 0; g_ri_stay = 0; g_hit_t = 0; g_hit_last = 0; g_kp_logged = 0; g_kp_repairs = 0; g_rw_cb = 0; g_rw_entry = -1; g_rw_det = 0; g_lbl_obj = 0; g_lbl_orig = 0; g_lbl_last[0] = 0; g_lbl_on = 0; g_ic = 0; g_ic_tex = 0; g_ic_orig = 0; g_ic_slot = 0; g_ic_img = 0; g_ri_iconkey = 0; g_ip = 0; g_ip_warned = 0; g_fic_i = 0; g_ip_pinned = 0; memset(g_fic_tex, 0, sizeof g_fic_tex); memset(g_fic_img, 0, sizeof g_fic_img); memset(g_fic_ui, 0, sizeof g_fic_ui); g_lbl_good = 0; g_lbl_lost = 0; g_lbl_rearms = 0; g_lbl_bad = 0; g_lbl_blips = 0; g_lbl_calls = 0; g_lbl_rearm_t = 0; g_lbl_live_t = 0; g_lbl_ran_t = 0; g_lbl_seen_t = 0;
+    g_rc_state = 0; g_rc_stable = 0; g_rc_obj = 0; g_rc_play = 0; g_ri = 0; g_ri_target = 0xFFFF; g_ri_st = 0; g_ri_blank = 0; g_ri_stay = 0; g_hit_t = 0; g_hit_last = 0; g_kp_logged = 0; g_kp_repairs = 0; g_rw_cb = 0; g_rw_entry = -1; g_rw_det = 0; g_lbl_obj = 0; g_lbl_orig = 0; g_lbl_last[0] = 0; g_lbl_on = 0; g_lbl_getstr_orig = 0; g_lbl_vt_ready = 0; g_lbl_vt_restores = 0; g_ic = 0; g_ic_tex = 0; g_ic_orig = 0; g_ic_slot = 0; g_ic_img = 0; g_ri_iconkey = 0; g_ip = 0; g_ip_warned = 0; g_fic_i = 0; g_ip_pinned = 0; memset(g_fic_tex, 0, sizeof g_fic_tex); memset(g_fic_img, 0, sizeof g_fic_img); memset(g_fic_ui, 0, sizeof g_fic_ui); g_lbl_good = 0; g_lbl_lost = 0; g_lbl_rearms = 0; g_lbl_bad = 0; g_lbl_blips = 0; g_lbl_calls = 0; g_lbl_rearm_t = 0; g_lbl_live_t = 0; g_lbl_ran_t = 0; g_lbl_seen_t = 0;
     g_m3_shown_grc = 0; g_m3_last_t = 0; g_m3_count = 0; g_m3_order = 0; g_m3_aborted = 0; g_m3_restore_k = -1; g_m3_restore_t = 0;
     g_show_k = -1; g_show_art = -1; g_pub_k = -1;
     lv_reset(); memset(g_rbm, 0, sizeof g_rbm); g_rbm_dirty = 1; g_lv_mute = 0xFFFF; g_lv_blankhop = 0;

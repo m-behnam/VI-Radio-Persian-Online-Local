@@ -130,7 +130,7 @@ static int g_shuffle = 1, g_volume = 100, g_mode_car = 1;
 static double g_target = -12;                 /* loudness=: LUFS every song is levelled to (0 = off) */
 static int g_user_pause;                      /* defined below (= 1: starts Off); declared here for autostart= */
 static int g_use_tags = 1;                     /* vi-radio.txt tags=0: song names from file names only (issue #146) */
-static int g_toast_song = 1;                   /* vi-radio.txt toast_song=0: disable PS5 notification on song/station change */
+static int g_toast_song = 0;                   /* vi-radio.txt toast_song=1: optional PS5 notification on song/station change (off by default now that HUD label coexists with Persian translator) */
 static void load_settings(void) {
     /* the one settings file is owned by the payload (src/viradio.c): read-only here, never created/deleted */
     char l[128];

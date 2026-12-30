@@ -42,4 +42,5 @@ own    | 0xE882C80 | 0xE882CA0   | Custom radio           |          | radio inj
 own    | 0xE882D00 | 0xE882F40   | Custom radio           |          | iconpick v2 (runs/iconhold): code 0x73 B, data +0x80, 16 entries {grc, img, uitex} at +0xC0
 own    | 0xE884000 | 0xE884380   | Custom radio           |          | O13 live game state (was game bss): song text 0xC0, label A slot 0x80 (now free; label A moved to 0xE884400), RS 0x50, icon 0x28, blank 8, label B slot 0x80 (now free; label B moved to 0xE884500), name capture 0x80 at +0x300
 own    | 0xE884400 | 0xE884600   | Custom radio           |          | wheel label double buffer A/B 2x256 B (RI_LBL_A 0xE884400, RI_LBL_B 0xE884500, RI_LBL_N 0x100); A2 2026-12-24, moved from 0xE8840C0 / 0xE8841C0
+own    | 0xE884600 | 0xE884700   | Custom radio           |          | wheel label private vtable clone (RI_LBL_VT_BASE 0xE884600, RI_LBL_VT 0xE884610): keeps GetString unhooked alongside translator payloads
 # hook site, not a row: game code at 0x2402FB0 (8 B, IP_SITE in viradio.c) is jmp'd to 0xE882D00 by iconpick v3 (per-playlist covers); it lies outside all three zones above, so check_caves.py never checks it

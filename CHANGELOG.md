@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.1.0-p2.1 (2026-12-31) - m-behnam
+
+### Added
+- **Native in-game HUD song info & button hints alongside `PS5Farsisaz`:** Added a private vtable clone (`RI_LBL_VT` at `0xE884610`, reserved in `caves.map` `0xE884600..0xE884700`) exclusively for the Custom Radio text object (`RI_LBL_OBJ`). Its `GetString` slot (`+0x10`) calls the game's original unhooked `GetString` directly (automatically recovered regardless of load order), while leaving the shared `TEXT_VTABLE_RVA` completely untouched so all other game text remains translated in Persian.
+
+### Changed
+- **Disabled PS5 system toast notifications by default (`toast_song=0`):** Since live station/song titles and controller hints (`L2 / R2 Skip Song | Square / Circle Prev / Next Playlist`) now appear cleanly under the radio cover even with `PS5Farsisaz` active, debug-style PS5 toast notifications are off by default (can still be enabled with `toast_song=1` in `/data/vi-radio/vi-radio.txt`).
+
+## v1.1.0-p1.2 (2026-12-30) - m-behnam
+
+- Pure POSIX TCP HTTP/1.1 Persian Online Radio streaming (6 live MP3 stations, zero `libSceHttp2`/`libSceSsl`), custom `PERSIAN ON AIR` and `LOCAL` neon covers, and full 14.42 SDK rebuild.
+
 ## v1.1.0
 
 Dual-version release: one payload ELF for GTA VI `PPSA38500` `01.002.001` and `01.003.001`.

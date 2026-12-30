@@ -10,10 +10,11 @@
  *     detects the game version at startup and runs the matching core.
  *   Current values (v1.1.0 release): VI_RADIO_VERSION "1.1.0",
  *   VI_RADIO_STEP "v1.1.0 release".
- *   Current values (v1.1.0-p1.2 release): Modified & extended by m-behnam
+ *   Current values (v1.1.0-p2.1 release): Modified & extended by m-behnam
  *   (based on DrJPEG/vi-radio v1.1.0) with Persian Online Radio (POSIX TCP HTTP/1.1),
- *   custom PERSIAN ON AIR / LOCAL covers, PS5 toast song notifications, and 14.42 SDK.
+ *   custom PERSIAN ON AIR / LOCAL covers, native in-game HUD song/button-hint label
+ *   coexistence with PS5Farsisaz (private vtable clone), and 14.42 SDK.
  */
 #pragma once
-#define VI_RADIO_VERSION "v1.1.0-p1.2"
-#define VI_RADIO_STEP    "v1.1.0-p1.2 (m-behnam)"
+#define VI_RADIO_VERSION "v1.1.0-p2.1"
+#define VI_RADIO_STEP    "v1.1.0-p2.1 (m-behnam)"
