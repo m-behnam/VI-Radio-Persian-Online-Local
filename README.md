@@ -46,6 +46,12 @@
 
 <br>
 
+**Live Channel & Playlist Switching Demo**
+<br>
+<img src="media/demo-switch.gif" width="760" alt="Live Channel and Playlist Switching Demo">
+
+<br>
+
 [![Watch Gameplay Demo (MP4)](https://img.shields.io/badge/▶_Watch_/_Download_Gameplay_Demo-MP4_(30MB)-ff2e93?style=for-the-badge)](https://github.com/m-behnam/VI-Radio-Persian-Online-Local/releases/download/v1.1.0-p2.1/VI-Radio-Persian-Online-Local-v1.1.0-p2.1-Demo.mp4)
 
 </div>

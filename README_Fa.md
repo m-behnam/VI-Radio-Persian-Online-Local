@@ -48,6 +48,12 @@
 
 <br>
 
+**دموی زنده تعویض ایستگاه‌ها و بخش لوکال / آنلاین**
+<br>
+<img src="media/demo-switch.gif" width="760" alt="Live Channel and Playlist Switching Demo">
+
+<br>
+
 [![دانلود / مشاهده ویدئوی دمو](https://img.shields.io/badge/▶_مشاهده_/_دانلود_ویدئوی_دمو-MP4_(30MB)-ff2e93?style=for-the-badge)](https://github.com/m-behnam/VI-Radio-Persian-Online-Local/releases/download/v1.1.0-p2.1/VI-Radio-Persian-Online-Local-v1.1.0-p2.1-Demo.mp4)
 
 </div>
