@@ -1,8 +1,9 @@
-// VI-Radio Persian Online&Local (v1.1.0-p1.2) — Modified & extended by m-behnam (based on DrJPEG/vi-radio)
+// VI-Radio Persian Online&Local (v1.1.0-p2.1.1) — Modified & extended by m-behnam (based on DrJPEG/vi-radio)
 // Pure POSIX TCP socket HTTP/1.1 streaming client.
 // Replaces libSceHttp2 + libSceSsl completely to eliminate kernel-panic risk, hidden Sony
 // threads, and SSL hangs. Instant cancellation via shutdown/close(sock), 301/302 redirect
-// support, ICY metadata stripping, and safe offline timeouts (never hangs or crashes PS5).
+// support, HTTP/1.1 Transfer-Encoding: chunked decoding, ICY metadata stripping, and safe
+// offline timeouts (never hangs or crashes PS5).
 #include <arpa/inet.h>
 #include <errno.h>
 #include <netdb.h>
@@ -29,7 +30,7 @@
 #define MAX_REDIRECTS     5
 
 static const online_station_t k_default_stations[] = {
-    { "Radio Navahang",     "http://navairan.com/;stream.nsv" },
+    { "Radio Faaz",         "http://www.radiofaaz.com/proxy.php/stream" },
     { "Persian Vibe 192k",  "http://radio.aydayazdani.com/stream" },
     { "Radio Ava 192k",     "http://play.markaradyo.com:8002/stream" },
     { "Radio Phungi Rap",   "http://radio.phungi.ir:8020/hiphop.mp3" },
@@ -81,6 +82,7 @@ static void trim_ws(char *s) {
 int online_load_stations(void) {
     mkdir(ONLINE_DIR, 0777);
     g_num_stations = 0;
+    int migrated = 0;
     FILE *f = fopen(STATIONS_FILE, "r");
     if (f) {
         char line[384];
@@ -95,16 +97,24 @@ int online_load_stations(void) {
             trim_ws(name);
             trim_ws(url);
             if (!name[0] || strncmp(url, "http://", 7) != 0) continue;
+            if (strstr(url, "navairan.com") != NULL) {
+                /* v1.1.0-p2.1.1: auto-replace broken Radio Navahang stream with Radio Faaz */
+                g_stations[g_num_stations++] = k_default_stations[0];
+                migrated = 1;
+                continue;
+            }
             snprintf(g_stations[g_num_stations].name, sizeof g_stations[0].name, "%s", name);
             snprintf(g_stations[g_num_stations].url, sizeof g_stations[0].url, "%s", url);
             g_num_stations++;
         }
         fclose(f);
     }
-    if (g_num_stations == 0) {
-        int def_n = (int)(sizeof k_default_stations / sizeof k_default_stations[0]);
-        for (int i = 0; i < def_n && i < ONLINE_MAX_STATIONS; i++) {
-            g_stations[g_num_stations++] = k_default_stations[i];
+    if (g_num_stations == 0 || migrated) {
+        if (g_num_stations == 0) {
+            int def_n = (int)(sizeof k_default_stations / sizeof k_default_stations[0]);
+            for (int i = 0; i < def_n && i < ONLINE_MAX_STATIONS; i++) {
+                g_stations[g_num_stations++] = k_default_stations[i];
+            }
         }
         if ((f = fopen(STATIONS_FILE, "w"))) {
             fprintf(f, "# VI-Radio Online - Persian MP3 Stations (plain http://)\n");
@@ -251,6 +261,62 @@ static int parse_header_val(const char *hdrs, const char *key, char *out, size_t
     return 0;
 }
 
+static int contains_ci(const char *hay, const char *needle) {
+    size_t nlen = strlen(needle);
+    if (nlen == 0) return 1;
+    for (const char *p = hay; *p; p++) {
+        if (!strncasecmp(p, needle, nlen)) return 1;
+    }
+    return 0;
+}
+
+typedef struct {
+    int metaint;
+    int audio_left;
+    int meta_state;
+    int meta_need;
+    int meta_have;
+    uint8_t meta_buf[4096];
+} icy_demux_t;
+
+static void icy_demux_feed(icy_demux_t *d, const uint8_t *data, int n) {
+    if (n <= 0 || g_stop) return;
+    if (d->metaint <= 0) {
+        ring_push_audio(data, (size_t)n);
+        return;
+    }
+    int i = 0;
+    while (i < n && !g_stop) {
+        if (d->meta_state == 0) {
+            int take = n - i;
+            if (take > d->audio_left) take = d->audio_left;
+            if (take > 0) {
+                ring_push_audio(data + i, (size_t)take);
+                i += take;
+                d->audio_left -= take;
+            }
+            if (d->audio_left == 0) d->meta_state = 1;
+        } else if (d->meta_state == 1) {
+            int mlen = (int)data[i++] * 16;
+            if (mlen == 0) {
+                d->audio_left = d->metaint;
+                d->meta_state = 0;
+            } else {
+                d->meta_need = mlen > (int)sizeof(d->meta_buf) ? (int)sizeof(d->meta_buf) : mlen;
+                d->meta_have = 0;
+                d->meta_state = 2;
+            }
+        } else {
+            d->meta_buf[d->meta_have++] = data[i++];
+            if (d->meta_have >= d->meta_need) {
+                parse_icy_meta((const char *)d->meta_buf, (size_t)d->meta_have);
+                d->audio_left = d->metaint;
+                d->meta_state = 0;
+            }
+        }
+    }
+}
+
 static void *stream_worker(void *arg) {
     (void)arg;
     int idx = g_cur_idx;
@@ -262,6 +328,7 @@ static void *stream_worker(void *arg) {
 
     int sock = -1;
     int metaint = 0;
+    int is_chunked = 0;
     static uint8_t buf[HTTP_READ_CHUNK];
     static char hdr_buf[4096];
     int body_start = 0, body_len = 0;
@@ -341,23 +408,32 @@ static void *stream_worker(void *arg) {
 
         char mi[32] = "";
         metaint = parse_header_val(hdr_buf, "icy-metaint:", mi, sizeof mi) ? atoi(mi) : 0;
+        char te[64] = "";
+        is_chunked = (parse_header_val(hdr_buf, "transfer-encoding:", te, sizeof te) && contains_ci(te, "chunked"));
         body_start = hdr_end;
         body_len = (int)hlen - hdr_end;
         if (body_len > (int)sizeof buf) body_len = (int)sizeof buf;
         if (body_len > 0) memcpy(buf, hdr_buf + body_start, (size_t)body_len);
-        OLOG("online: connected HTTP %d (icy-metaint=%d) [POSIX TCP]", status, metaint);
+        OLOG("online: connected HTTP %d (icy-metaint=%d, chunked=%d) [POSIX TCP]", status, metaint, is_chunked);
         break;
     }
 
     if (sock < 0) goto fail;
 
-    static uint8_t meta_buf[4096];
-    int audio_left = metaint;
-    int meta_state = 0;
-    int meta_need = 0, meta_have = 0;
+    static icy_demux_t icy;
+    memset(&icy, 0, sizeof icy);
+    icy.metaint = metaint;
+    icy.audio_left = metaint;
+
+    /* HTTP/1.1 Transfer-Encoding: chunked streaming state */
+    int chunk_state = 0; /* 0 = reading size line, 1 = reading payload, 2 = reading trailing CRLF */
+    size_t chunk_left = 0;
+    char chunk_line[32];
+    int chunk_lpos = 0;
+    int chunk_eof = 0;
     int first = 1;
 
-    while (!g_stop) {
+    while (!g_stop && !chunk_eof) {
         int n = 0;
         if (first && body_len > 0) {
             n = body_len;
@@ -371,38 +447,41 @@ static void *stream_worker(void *arg) {
             }
             n = (int)r;
         }
-        if (metaint <= 0) {
-            ring_push_audio(buf, (size_t)n);
+        if (!is_chunked) {
+            icy_demux_feed(&icy, buf, n);
             continue;
         }
         int i = 0;
-        while (i < n && !g_stop) {
-            if (meta_state == 0) {
-                int take = n - i;
-                if (take > audio_left) take = audio_left;
+        while (i < n && !g_stop && !chunk_eof) {
+            if (chunk_state == 0) {
+                uint8_t c = buf[i++];
+                if (c == '\n') {
+                    chunk_line[chunk_lpos] = 0;
+                    chunk_lpos = 0;
+                    char *endp = NULL;
+                    unsigned long sz = strtoul(chunk_line, &endp, 16);
+                    if (endp == chunk_line) continue;
+                    if (sz == 0) {
+                        chunk_eof = 1;
+                        break;
+                    }
+                    chunk_left = (size_t)sz;
+                    chunk_state = 1;
+                } else if (c != '\r' && chunk_lpos < (int)sizeof(chunk_line) - 1) {
+                    chunk_line[chunk_lpos++] = (char)c;
+                }
+            } else if (chunk_state == 1) {
+                size_t take = (size_t)(n - i);
+                if (take > chunk_left) take = chunk_left;
                 if (take > 0) {
-                    ring_push_audio(buf + i, (size_t)take);
-                    i += take;
-                    audio_left -= take;
+                    icy_demux_feed(&icy, buf + i, (int)take);
+                    i += (int)take;
+                    chunk_left -= take;
                 }
-                if (audio_left == 0) meta_state = 1;
-            } else if (meta_state == 1) {
-                int mlen = (int)buf[i++] * 16;
-                if (mlen == 0) {
-                    audio_left = metaint;
-                    meta_state = 0;
-                } else {
-                    meta_need = mlen > (int)sizeof(meta_buf) ? (int)sizeof(meta_buf) : mlen;
-                    meta_have = 0;
-                    meta_state = 2;
-                }
+                if (chunk_left == 0) chunk_state = 2;
             } else {
-                meta_buf[meta_have++] = buf[i++];
-                if (meta_have >= meta_need) {
-                    parse_icy_meta((const char *)meta_buf, (size_t)meta_have);
-                    audio_left = metaint;
-                    meta_state = 0;
-                }
+                uint8_t c = buf[i++];
+                if (c == '\n') chunk_state = 0;
             }
         }
     }

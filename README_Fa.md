@@ -4,7 +4,7 @@
 
 **پیلود مستقل رادیو آنلاین فارسی + پخش موزیک لوکال برای GTA VI روی PS5**
 
-[![Version](https://img.shields.io/badge/version-v1.1.0--p2.1-ff2e93?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/version-v1.1.0--p2.1.1-ff2e93?style=flat-square)](#)
 [![PS5 Firmware](https://img.shields.io/badge/PS5_FW-5.00_to_14.42-00d4ff?style=flat-square)](#)
 [![Game Version](https://img.shields.io/badge/GTA_VI-01.002.001_%7C_01.003.001-8a2be2?style=flat-square)](#)
 [![Streaming](https://img.shields.io/badge/engine-POSIX_TCP_HTTP%2F1.1-00c853?style=flat-square)](#)
@@ -67,7 +67,7 @@
   - **بخش لوکال (`Local`):** پخش فایل‌های `MP3 / FLAC / OGG / WAV` از داخل حافظه PS5 یا فلش USB با کاور اختصاصی هر پوشه (و نمایش خودکار کاور نئونی **`LOCAL`** در صورت نبود تصویر در پوشه).
 - **موتور شبکه فوق‌سبک و پایدار (`POSIX TCP Socket HTTP/1.1`):**
   - حذف کامل وابستگی به `libSceHttp2` و `libSceSsl` برای جلوگیری از هنگ و کرنل پنیک روی PS5.
-  - پشتیبانی خودکار از ریدایرکت (`301` / `302`)، تایم‌اوت ۵ ثانیه‌ای و وقفه امن ۲ ثانیه‌ای در صورت قطع اینترنت (بدون کرش یا پرشدن لاگ).
+  - پشتیبانی خودکار از ریدایرکت (`301` / `302`)، دیکدر استریمینگ `Transfer-Encoding: chunked` در `HTTP/1.1`، تایم‌اوت ۵ ثانیه‌ای و وقفه امن ۲ ثانیه‌ای در صورت قطع اینترنت (بدون کرش یا پرشدن لاگ).
   - بافر حلقه‌ای `512 KB` در ترد پس‌زمینه + لغو آنی (`shutdown`/`close`) موقع تعویض ایستگاه.
 - **نمایش مستقیم نام آهنگ، ایستگاه و راهنمای دکمه‌ها زیر کاور رادیو + هماهنگی کامل با فارسی‌ساز `PS5Farsisaz`:**
   - نام ایستگاه/پلی‌لیست، نام آهنگ و خواننده (`Icy-MetaData` / تگ صوتی) و راهنمای دکمه‌ها (`L2 / R2 Skip Song | □ / ○ Prev / Next Playlist`) به‌صورت **مستقیم و نیتیو زیر کاور داخل پخش رادیو** نمایش داده می‌شوند — حتی زمانی که فارسی‌ساز **`PS5Farsisaz`** (`ps5farsisaz.ir`) فعال است!
@@ -101,7 +101,7 @@
 
 | # | نام ایستگاه | سبک / توضیح | لینک استریم (`http://`) |
 | :---: | :--- | :--- | :--- |
-| 1 | **Radio Navahang** | میکس و پاپ فارسی | `http://navairan.com/;stream.nsv` |
+| 1 | **Radio Faaz** | پاپ و موزیک فارسی (`128k`) | `http://www.radiofaaz.com/proxy.php/stream` |
 | 2 | **Persian Vibe 192k** | پاپ / وایب مدرن | `http://radio.aydayazdani.com/stream` |
 | 3 | **Radio Ava 192k** | موسیقی فارسی | `http://play.markaradyo.com:8002/stream` |
 | 4 | **Radio Phungi Rap** | رپ فارسی / هیپ‌هاپ (`سرور .ir`) | `http://radio.phungi.ir:8020/hiphop.mp3` |
@@ -130,7 +130,7 @@ Station Name|http://your-stream-url/stream
 4. پیلود **`VI-Radio Persian Online&Local`** را مستقیم از لیست نصب و آپدیت کنید.
 
 ### روش ۲: نصب دستی
-1. فایل **`VI-Radio-Persian-Online-Local-v1.1.0-p2.1.elf`** را (قبل از اجرای بازی) از طریق Payload Manager یا `elfldr` (پورت `9021`) به PS5 ارسال کنید.
+1. فایل **`VI-Radio-Persian-Online-Local-v1.1.0-p2.1.1.elf`** را (قبل از اجرای بازی) از طریق Payload Manager یا `elfldr` (پورت `9021`) به PS5 ارسال کنید.
    - *(مهم: هم‌زمان نسخه قدیمی `vi-radio` را اجرا نکنید.)*
 2. برای موزیک لوکال، آهنگ‌ها را در `/data/vi-radio/music/<PlaylistName>/` (یا `USB:/radio/`) بریزید. اگر داخل پوشه `cover.png` یا `cover.jpg` بگذارید، همان نمایش داده می‌شود؛ در غیر این صورت کاور نئونی **`LOCAL`** به‌صورت خودکار نمایش داده می‌شود.
 3. بازی را اجرا کنید، سوار ماشین شوید، پخش رادیو را باز کنید (`D-pad Left`) و ایستگاه **`Custom`** را انتخاب کنید.
@@ -171,11 +171,11 @@ VI-Radio-Persian-Online-Local/
 └── LICENSE                   # لایسنس GPL-3.0
 ```
 
-> **نکته:** فایل پیلود آماده (`VI-Radio-Persian-Online-Local-v1.1.0-p2.1.elf`) و ویدئوی کامل دمو (`MP4`) در بخش [Releases گیت‌هاب](https://github.com/m-behnam/VI-Radio-Persian-Online-Local/releases/latest) قرار دارند.
+> **نکته:** فایل پیلود آماده (`VI-Radio-Persian-Online-Local-v1.1.0-p2.1.1.elf`) و ویدئوی کامل دمو (`MP4`) در بخش [Releases گیت‌هاب](https://github.com/m-behnam/VI-Radio-Persian-Online-Local/releases/latest) قرار دارند.
 
 ---
 
-## تأیید فنی و ایمنی (`v1.1.0-p2.1`)
+## تأیید فنی و ایمنی (`v1.1.0-p2.1.1`)
 
 - **ثابت‌های فریمور `14.42`:** `0x14230000` (**3×**)، `0x14400000` (**3×**) و `0x14420000` (**3×**) — تأییدشده در هر سه `ELF`.
 - **کتابخانه‌های `vi-radio-pl.elf`:** فقط `libkernel_web.sprx`، `libSceLibcInternal.sprx` و `libSceNet.sprx` (کاملاً بدون `libSceHttp2` و `libSceSsl`).
@@ -187,8 +187,8 @@ VI-Radio-Persian-Online-Local/
 ## سازندگان و لایسنس
 
 - **پروژه پایه:** [`DrJPEG/vi-radio`](https://github.com/DrJPEG/vi-radio) (`v1.1.0`) — برگرفته از `VI-Patch` — لایسنس **`GPL-3.0`** ([LICENSE](LICENSE))
-- **نسخه آنلاین فارسی (`v1.1.0-p2.1`):** [`m-behnam`](https://github.com/m-behnam)
-  - استریم مستقیم `POSIX TCP HTTP/1.1` (حذف کامل `libSceHttp2`/`libSceSsl`)
+- **نسخه آنلاین فارسی (`v1.1.0-p2.1.1`):** [`m-behnam`](https://github.com/m-behnam)
+  - استریم مستقیم `POSIX TCP HTTP/1.1` با پشتیبانی از `Transfer-Encoding: chunked` (حذف کامل `libSceHttp2`/`libSceSsl`)
   - ۶ ایستگاه فارسی تست‌شده و فایل تنظیمات `/data/vi-radio-online/stations_v2.txt`
   - طراحی و تعبیه کاورهای نئونی **`PERSIAN ON AIR`** و **`LOCAL`** (`128×128`)
   - نمایش نیتیو نام آهنگ، ایستگاه و راهنمای دکمه‌ها زیر کاور رادیو با هماهنگی کامل کنار `PS5Farsisaz`

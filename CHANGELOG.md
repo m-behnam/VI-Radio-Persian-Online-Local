@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.1.0-p2.1.1 (2026-12-31) - m-behnam
+
+### Changed
+- **Replaced `Radio Navahang` with `Radio Faaz`:** Swapped station #1 (`http://navairan.com/;stream.nsv`, which had audio playback issues) to **`Radio Faaz`** (`http://www.radiofaaz.com/proxy.php/stream`, Icecast 2.4.4 `audio/mpeg` 128 kbps 44.1 kHz stereo with live `icy-metaint: 16000` `StreamTitle` support).
+- **Auto-migration for existing `/data/vi-radio-online/stations_v2.txt`:** Existing installations that still contain the old `navairan.com` entry are automatically migrated to `Radio Faaz` on startup while preserving any user-added custom stations.
+
+### Fixed
+- **HTTP/1.1 `Transfer-Encoding: chunked` decoding in `online_stream.c`:** Added a zero-allocation streaming chunked-transfer decoder before the ICY metadata demuxer so chunked HTTP/1.1 streams (`Radio Faaz`, `RadioSimorgh 128k`, and custom chunked stations) play cleanly without chunk-framing corruption or `icy-metaint` desync.
+
 ## v1.1.0-p2.1 (2026-12-31) - m-behnam
 
 ### Added

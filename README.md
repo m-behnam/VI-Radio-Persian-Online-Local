@@ -4,7 +4,7 @@
 
 **Persian Online Radio + Local Custom Radio payload for GTA VI on PS5**
 
-[![Version](https://img.shields.io/badge/version-v1.1.0--p2.1-ff2e93?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/version-v1.1.0--p2.1.1-ff2e93?style=flat-square)](#)
 [![PS5 Firmware](https://img.shields.io/badge/PS5_FW-5.00_to_14.42-00d4ff?style=flat-square)](#)
 [![Game Version](https://img.shields.io/badge/GTA_VI-01.002.001_%7C_01.003.001-8a2be2?style=flat-square)](#)
 [![Streaming](https://img.shields.io/badge/engine-POSIX_TCP_HTTP%2F1.1-00c853?style=flat-square)](#)
@@ -65,7 +65,7 @@
   - **Local (`Local`):** Plays `MP3 / FLAC / OGG / WAV` files from `/data/vi-radio/music/` or USB with per-folder covers — automatically falls back to the embedded neon **`LOCAL`** cover when a folder has no image.
 - **Lightweight & panic-free networking (`POSIX TCP Socket HTTP/1.1`):**
   - Completely replaces `libSceHttp2` and `libSceSsl` to eliminate hidden system threads, SSL hangs, and kernel panics.
-  - Automatic `301`/`302` redirect support, `5 s` socket timeouts, and a `2 s` retry cooldown when offline (no log spam, instant switch back to Local).
+  - Automatic `301`/`302` redirect support, HTTP/1.1 `Transfer-Encoding: chunked` decoding, `5 s` socket timeouts, and a `2 s` retry cooldown when offline (no log spam, instant switch back to Local).
   - `512 KB` background ring buffer with instant `shutdown`/`close` cancellation when changing stations.
 - **Native In-Game Radio HUD (Song Title, Artist & Button Hints) + Full `PS5Farsisaz` Coexistence:**
   - Displays live station/playlist name, song title, artist (`Icy-MetaData` / audio tags), and native controller button hints (`L2 / R2 Skip Song | Square / Circle Prev / Next Playlist`) directly under the radio cover — even when localization mods such as **`PS5Farsisaz`** (`ps5farsisaz.ir`) are active!
@@ -97,7 +97,7 @@ All 6 stations have been live-tested on PS5 with `HTTP 200`/`302` and raw `audio
 
 | # | Station | Format | Stream URL (`http://`) |
 | :---: | :--- | :---: | :--- |
-| 1 | **Radio Navahang** | `MP3` | `http://navairan.com/;stream.nsv` |
+| 1 | **Radio Faaz** | `MP3` (`128k`) | `http://www.radiofaaz.com/proxy.php/stream` |
 | 2 | **Persian Vibe 192k** | `MP3` | `http://radio.aydayazdani.com/stream` |
 | 3 | **Radio Ava 192k** | `MP3` | `http://play.markaradyo.com:8002/stream` |
 | 4 | **Radio Phungi Rap** | `MP3` | `http://radio.phungi.ir:8020/hiphop.mp3` |
@@ -122,7 +122,7 @@ Edit `/data/vi-radio-online/stations_v2.txt` using `Station Name|http://stream-u
 4. Install and update **`VI-Radio Persian Online&Local`** directly from the list.
 
 ### Option 2: Manual
-1. Send **`VI-Radio-Persian-Online-Local-v1.1.0-p2.1.elf`** via `elfldr` (port `9021`) or Payload Manager *before* launching GTA VI. Do not run alongside the original `vi-radio` payload.
+1. Send **`VI-Radio-Persian-Online-Local-v1.1.0-p2.1.1.elf`** via `elfldr` (port `9021`) or Payload Manager *before* launching GTA VI. Do not run alongside the original `vi-radio` payload.
 2. Place local audio files under `/data/vi-radio/music/<PlaylistName>/` (or `USB:/radio/`). Optional `cover.png` / `cover.jpg` overrides the default `LOCAL` cover.
 3. Launch GTA VI, get in a vehicle, open the radio wheel (`D-pad Left`), and select **Custom**.
 
@@ -162,11 +162,11 @@ VI-Radio-Persian-Online-Local/
 └── LICENSE                   # GPL-3.0 license
 ```
 
-> **Note:** The prebuilt payload (`VI-Radio-Persian-Online-Local-v1.1.0-p2.1.elf`) and full gameplay demo (`MP4`) are attached to [GitHub Releases](https://github.com/m-behnam/VI-Radio-Persian-Online-Local/releases/latest).
+> **Note:** The prebuilt payload (`VI-Radio-Persian-Online-Local-v1.1.0-p2.1.1.elf`) and full gameplay demo (`MP4`) are attached to [GitHub Releases](https://github.com/m-behnam/VI-Radio-Persian-Online-Local/releases/latest).
 
 ---
 
-## Verification & Safety (`v1.1.0-p2.1`)
+## Verification & Safety (`v1.1.0-p2.1.1`)
 
 - **Firmware `14.42` constants:** `0x14230000` (**3×**), `0x14400000` (**3×**), `0x14420000` (**3×**) verified across all 3 embedded ELFs.
 - **Player dynamic deps (`NEEDED`):** `libkernel_web.sprx`, `libSceLibcInternal.sprx`, `libSceNet.sprx` (no `libSceHttp2`, no `libSceSsl`).
@@ -188,8 +188,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build_all.ps1
 ## Credits & License
 
 - **Upstream project:** [`DrJPEG/vi-radio`](https://github.com/DrJPEG/vi-radio) (`v1.1.0`), derived from `VI-Patch` — **GPL-3.0** (see [LICENSE](LICENSE))
-- **Persian Online Edition (`v1.1.0-p2.1`):** [`m-behnam`](https://github.com/m-behnam)
-  - Pure POSIX TCP HTTP/1.1 streaming client (removed `libSceHttp2`/`libSceSsl`)
+- **Persian Online Edition (`v1.1.0-p2.1.1`):** [`m-behnam`](https://github.com/m-behnam)
+  - Pure POSIX TCP HTTP/1.1 streaming client with `Transfer-Encoding: chunked` decoding (removed `libSceHttp2`/`libSceSsl`)
   - 6 verified Persian live MP3 stations & configurable `/data/vi-radio-online/stations_v2.txt`
   - Embedded **`PERSIAN ON AIR`** and **`LOCAL`** neon `128×128` covers
   - Native in-game radio HUD song/artist & button-hint display with full `PS5Farsisaz` coexistence (private vtable clone)
