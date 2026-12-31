@@ -1,6 +1,6 @@
 {
   "name": "VI-Radio Persian Online&Local",
-  "icons_url": "icons.json?v=2",
+  "icons_url": "icons.json?v=3",
   "payloads": [
     {
       "id": "vi-radio-persian-online-local",
