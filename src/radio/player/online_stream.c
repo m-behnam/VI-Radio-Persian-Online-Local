@@ -1,4 +1,4 @@
-// VI-Radio Persian Online&Local (v1.1.0-p2.1.1) — Modified & extended by m-behnam (based on DrJPEG/vi-radio)
+// VI-Radio Persian Online&Local (v1.1.0-p2.1.2) — Modified & extended by m-behnam (based on DrJPEG/vi-radio)
 // Pure POSIX TCP socket HTTP/1.1 streaming client.
 // Replaces libSceHttp2 + libSceSsl completely to eliminate kernel-panic risk, hidden Sony
 // threads, and SSL hangs. Instant cancellation via shutdown/close(sock), 301/302 redirect
@@ -35,7 +35,9 @@ static const online_station_t k_default_stations[] = {
     { "Radio Ava 192k",     "http://play.markaradyo.com:8002/stream" },
     { "Radio Phungi Rap",   "http://radio.phungi.ir:8020/hiphop.mp3" },
     { "RadioSimorgh 128k",  "http://stream.zeno.fm/9svfnobkrxrvv" },
-    { "Radio ZZA 128k",     "http://listen.radioking.com/radio/526993/stream/585379" },
+    { "Radio Yar Plus2",    "http://stream.zeno.fm/yxemzpoaocavv" },
+    { "Radio Phungi Pop",   "http://radio.phungi.ir:8060/pop.mp3" },
+    { "Radio Sarcheshmeh",  "http://sarcheshmeh.icdndhcp.com:18452/stream" },
 };
 
 static online_station_t g_stations[ONLINE_MAX_STATIONS];
@@ -100,6 +102,14 @@ int online_load_stations(void) {
             if (strstr(url, "navairan.com") != NULL) {
                 /* v1.1.0-p2.1.1: auto-replace broken Radio Navahang stream with Radio Faaz */
                 g_stations[g_num_stations++] = k_default_stations[0];
+                migrated = 1;
+                continue;
+            }
+            if (strstr(url, "listen.radioking.com/radio/526993") != NULL) {
+                /* v1.1.0-p2.1.2: auto-replace Radio ZZA with Radio Yar Plus2, Radio Phungi Pop & Radio Sarcheshmeh */
+                for (int k = 5; k < 8 && g_num_stations < ONLINE_MAX_STATIONS; k++) {
+                    g_stations[g_num_stations++] = k_default_stations[k];
+                }
                 migrated = 1;
                 continue;
             }

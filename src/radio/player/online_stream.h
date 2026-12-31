@@ -1,4 +1,4 @@
-/* VI-Radio Persian Online&Local (v1.1.0-p2.1.1) — Modified & extended by m-behnam (based on DrJPEG/vi-radio) */
+/* VI-Radio Persian Online&Local (v1.1.0-p2.1.2) — Modified & extended by m-behnam (based on DrJPEG/vi-radio) */
 #pragma once
 #include <stddef.h>
 #include <stdint.h>

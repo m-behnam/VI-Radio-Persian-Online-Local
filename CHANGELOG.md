@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.1.0-p2.1.2 (2026-12-31) - m-behnam
+
+### Changed
+- **Expanded default Persian Online Radio lineup from 6 to 8 live MP3 stations:**
+  - Removed **`Radio ZZA 128k`** (`http://listen.radioking.com/radio/526993/stream/585379`).
+  - Added **`Radio Yar Plus2`** (`http://stream.zeno.fm/yxemzpoaocavv`, `128 kbps` Persian Pop with live `StreamTitle`).
+  - Added **`Radio Phungi Pop`** (`http://radio.phungi.ir:8060/pop.mp3`, `192 kbps` Pop & International Hits, low-latency `.ir` server).
+  - Added **`Radio Sarcheshmeh`** (`http://sarcheshmeh.icdndhcp.com:18452/stream`, `128 kbps` Persian Pop & Nostalgia).
+- **Auto-migration for existing `/data/vi-radio-online/stations_v2.txt`:** Automatically replaces the removed `Radio ZZA` entry with the 3 new stations on startup while preserving user-added custom stations.
+
 ## v1.1.0-p2.1.1 (2026-12-31) - m-behnam
 
 ### Changed
